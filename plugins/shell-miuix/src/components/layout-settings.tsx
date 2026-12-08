@@ -1,4 +1,4 @@
-import { Switch } from "@orahako/ui-primitives"
+import { Switch, useIsMobile } from "@orahako/ui-primitives"
 import type { MiuixSettingsPageProps } from "../pages/miuix-settings-page"
 
 import { MiuixSlider } from "./miuix-slider"
@@ -70,11 +70,14 @@ export function LayoutSettings({ t, useStore, actions }: LayoutSettingsProps) {
   const blurEnabled = useStore((state) => state.blurEnabled)
   const pressFeedback = useStore((state) => state.pressFeedback)
   const pageTransition = useStore((state) => state.pageTransition)
+  const isMobile = useIsMobile()
 
   return (
     <>
       <div className="miuix-section-title">{t("appearance.navigation")}</div>
       <div className="miuix-surface">
+        {isMobile ? (
+          <>
         <div className="miuix-field-row">
           <div>
             <div className="miuix-field-label">{t("appearance.mobileNavStyle")}</div>
@@ -109,6 +112,9 @@ export function LayoutSettings({ t, useStore, actions }: LayoutSettingsProps) {
           </div>
           <Switch aria-label={t("appearance.largeTitle")} checked={largeTitleEnabled} onCheckedChange={(checked) => actions.setLargeTitleEnabled(checked)} />
         </div>
+          </>
+        ) : (
+          <>
         <div className="miuix-field-row">
           <div className="miuix-field-label">{t("appearance.sidebarMode")}</div>
           <Segmented<MiuixSidebarMode>
@@ -135,6 +141,8 @@ export function LayoutSettings({ t, useStore, actions }: LayoutSettingsProps) {
             onChange={(value) => actions.setSidebarWidth(value)}
           />
         </div>
+          </>
+        )}
       </div>
 
       <div className="miuix-section-title">{t("appearance.texture")}</div>

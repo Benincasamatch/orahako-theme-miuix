@@ -53,8 +53,21 @@ function backgroundSettings() {
   }
 }
 
+function stubViewport(mobile: boolean) {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: query === "(max-width: 767px)" ? mobile : query === "(min-width: 768px)" ? !mobile : false,
+    media: query,
+    onchange: null,
+    addListener() {},
+    removeListener() {},
+    addEventListener() {},
+    removeEventListener() {},
+    dispatchEvent: () => false,
+  }))
+}
 
   it("adjusts theme and navigation on the same page and resets both without deleting wallpaper", () => {
+    stubViewport(true)
     const { instance, props } = backgroundSettings()
     const setActiveTheme = vi.fn<(themeId?: string) => void>()
     instance.actions.setBackgroundImage("miuix-background.jpg")
@@ -241,7 +254,8 @@ describe("MIUIX settings", () => {
     expect((await read({ accentMode: "custom", customAccentHex: "#00a88f" })).accentMode).toBe("custom")
   })
 
-  it("uses named keyboard radio groups and exposes sidebar width without submitting forms", () => {
+  it("uses named keyboard radio groups on mobile navigation", () => {
+    stubViewport(true)
     const { instance, props } = backgroundSettings()
     const submit = vi.fn((event: Event) => event.preventDefault())
     const view = render(<form onSubmit={submit as never}><MiuixSettingsPage {...props} /></form>)
@@ -251,6 +265,14 @@ describe("MIUIX settings", () => {
     fireEvent.keyDown(floating, { key: "ArrowRight" })
     expect(instance.source.getSnapshot().mobileNavStyle).toBe("classic")
     expect(document.activeElement).toBe(nav.getByRole("radio", { name: "appearance.mobileNavClassic" }))
+    expect(submit).not.toHaveBeenCalled()
+  })
+
+  it("exposes sidebar width and resets layout without submitting forms on desktop", () => {
+    stubViewport(false)
+    const { instance, props } = backgroundSettings()
+    const submit = vi.fn((event: Event) => event.preventDefault())
+    const view = render(<form onSubmit={submit as never}><MiuixSettingsPage {...props} /></form>)
     fireEvent.change(view.getByRole("slider", { name: "appearance.sidebarWidth" }), { target: { value: "320" } })
     expect(instance.source.getSnapshot().sidebarWidth).toBe(320)
     fireEvent.click(view.getByRole("switch", { name: "appearance.blur" }))
@@ -258,6 +280,27 @@ describe("MIUIX settings", () => {
     fireEvent.click(view.getByRole("button", { name: "common.reset" }))
     expect(instance.source.getSnapshot().sidebarWidth).toBe(268)
     expect(submit).not.toHaveBeenCalled()
+  })
+
+  it("shows only the current viewport's navigation settings", () => {
+    stubViewport(true)
+    const mobile = backgroundSettings()
+    const mobileView = render(<MiuixSettingsPage {...mobile.props} />)
+    expect(mobileView.getByRole("radiogroup", { name: "appearance.mobileNavStyle" })).toBeTruthy()
+    expect(mobileView.getByRole("radiogroup", { name: "appearance.mobileNavLabels" })).toBeTruthy()
+    expect(mobileView.getByRole("switch", { name: "appearance.largeTitle" })).toBeTruthy()
+    expect(mobileView.queryByRole("radiogroup", { name: "appearance.sidebarMode" })).toBeNull()
+    expect(mobileView.queryByRole("slider", { name: "appearance.sidebarWidth" })).toBeNull()
+
+    cleanup()
+    stubViewport(false)
+    const desktop = backgroundSettings()
+    const desktopView = render(<MiuixSettingsPage {...desktop.props} />)
+    expect(desktopView.getByRole("radiogroup", { name: "appearance.sidebarMode" })).toBeTruthy()
+    expect(desktopView.getByRole("slider", { name: "appearance.sidebarWidth" })).toBeTruthy()
+    expect(desktopView.queryByRole("radiogroup", { name: "appearance.mobileNavStyle" })).toBeNull()
+    expect(desktopView.queryByRole("radiogroup", { name: "appearance.mobileNavLabels" })).toBeNull()
+    expect(desktopView.queryByRole("switch", { name: "appearance.largeTitle" })).toBeNull()
   })
 
   it("keeps invalid HEX drafts visible but restores reset and external color changes", () => {
