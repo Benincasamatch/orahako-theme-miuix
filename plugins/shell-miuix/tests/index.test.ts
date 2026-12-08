@@ -272,7 +272,7 @@ describe("restoring the host default shell", () => {
     expect(app.push).toHaveBeenCalledWith({ pluginId: "community.shell.miuix", pageId: "miuix-appearance" })
   })
 
-  it("defaults the host theme to pengpai-blue only on the first activation of the MIUIX shell when no theme is set", async () => {
+  it("defaults the host theme to pengpai-blue on the first activation of the MIUIX shell", async () => {
     const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0))
     const fresh = applyShell()
     await flushPromises()
@@ -284,9 +284,14 @@ describe("restoring the host default shell", () => {
     fresh.preferenceSource.set({ activeShell: "community.shell.miuix:miuix", activeTheme: undefined })
     expect(fresh.setActiveTheme).toHaveBeenCalledTimes(1)
 
-    const existingTheme = applyShell({ preference: { activeShell: "community.shell.miuix:miuix", activeTheme: "third.party:rose" } })
+    const foreignTheme = applyShell({ preference: { activeShell: "community.shell.miuix:miuix", activeTheme: "third.party:rose" } })
     await flushPromises()
-    expect(existingTheme.setActiveTheme).not.toHaveBeenCalled()
+    expect(foreignTheme.setActiveTheme).toHaveBeenCalledTimes(1)
+    expect(foreignTheme.setActiveTheme).toHaveBeenCalledWith("community.shell.miuix:pengpai-blue")
+
+    const miuixTheme = applyShell({ preference: { activeShell: "community.shell.miuix:miuix", activeTheme: "community.shell.miuix:nebula-violet" } })
+    await flushPromises()
+    expect(miuixTheme.setActiveTheme).not.toHaveBeenCalled()
   })
 
   it("registers a custom host theme when confirmed and exposes custom confirmation on shell inject", () => {

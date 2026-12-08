@@ -219,9 +219,9 @@ export const miuixShellPlugin = definePlugin({
       if (preference?.activeShell !== MIUIX_SHELL_ID) return
       if (store.source.getSnapshot().hasAppliedInitialTheme) return
       store.actions.setHasAppliedInitialTheme(true)
-      if (!preference.activeTheme) {
-        ctx.packageRuntime?.setActiveTheme?.(formatMiuixThemeId("pengpai-blue"))
-      }
+      // The first activation of this shell adopts the HyperOS blue theme, unless a MIUIX preset is already active.
+      if (preference.activeTheme?.startsWith(`${MIUIX_PLUGIN_ID}:`)) return
+      ctx.packageRuntime?.setActiveTheme?.(formatMiuixThemeId("pengpai-blue"))
     }
 
     const bootstrap = () => {
