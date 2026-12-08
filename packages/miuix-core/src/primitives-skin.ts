@@ -102,14 +102,21 @@ ${p}[data-slot="switch"][data-checked] [data-slot="switch-thumb"] {
 }
 
 ${p}[data-slot="slider"] {
+  --m-slider-track-thickness: 26px;
+  --m-slider-fill: var(--m-color-primary);
   padding: 8px 0;
 }
-${p}[data-slot="slider-track"] {
-  height: 26px;
+/* The track is borderless so its content box is exactly one track thickness: the
+   capsule below and the key point's end disc share that thickness, which keeps the
+   union of the two a single seamless capsule. The 1px frame is an inset ring that
+   the fill covers. */
+${p}[data-slot="slider"] [data-slot="slider-track"] {
+  height: var(--m-slider-track-thickness);
   width: 100%;
   border-radius: 9999px;
   background-color: var(--m-color-surface-container-highest);
-  border: 1px solid color-mix(in srgb, var(--m-color-outline-variant) 65%, transparent);
+  border: 0;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-color-outline-variant) 65%, transparent);
 }
 ${p}[data-slot="slider"][data-orientation="vertical"] {
   padding: 0 8px;
@@ -118,45 +125,74 @@ ${p}[data-slot="slider"][data-orientation="vertical"] {
   width: auto;
   flex-direction: column;
 }
-${p}[data-slot="slider-track"][data-orientation="vertical"] {
-  width: 26px;
+${p}[data-slot="slider"] [data-slot="slider-track"][data-orientation="vertical"] {
+  width: var(--m-slider-track-thickness);
   height: 100%;
 }
-${p}[data-slot="slider-range"] {
-  background-color: var(--m-color-primary);
+/* The capsule is one pill: the range only supplies its start edge, and the width
+   comes from the published --slider-ratio-to so that the end lands exactly half a
+   track thickness past the key point centre, as MIUIX does. The range's own box is
+   left transparent (its end is Radix's raw percent, which drifts past the key point
+   above 50% and short of it below), so nothing square ever shows. */
+${p}[data-slot="slider"] [data-slot="slider-range"] {
+  background-color: transparent;
+}
+${p}[data-slot="slider"] [data-slot="slider-range"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  width: calc(100% + var(--m-slider-track-thickness) * (1 - var(--slider-ratio-to, 1)));
   border-radius: 9999px;
+  background-color: var(--m-slider-fill);
+  pointer-events: none;
 }
-${p}[data-slot="slider-range"][data-orientation="horizontal"] {
+${p}[data-slot="slider"] [data-slot="slider-range"][data-orientation="horizontal"] {
   height: 100%;
 }
-${p}[data-slot="slider-range"][data-orientation="vertical"] {
+${p}[data-slot="slider"] [data-slot="slider-range"][data-orientation="vertical"] {
   width: 100%;
 }
-${p}[data-slot="slider-thumb"] {
-  width: 14px;
-  height: 14px;
+${p}[data-slot="slider"] [data-slot="slider-range"][data-orientation="vertical"]::before {
+  inset: auto 0 0 0;
+  width: 100%;
+  height: 100%;
+  height: calc(100% + var(--m-slider-track-thickness) * (1 - var(--slider-ratio-to, 1)));
+}
+/* The key point is only the white dot painted on top of the capsule: its box is
+   the track thickness, because Radix insets its centre by half that box, and the
+   dot keeps a press scale so dragging the capsule still feels animated. */
+${p}[data-slot="slider"] [data-slot="slider-thumb"] {
+  width: var(--m-slider-track-thickness);
+  height: var(--m-slider-track-thickness);
   border: 0;
   border-radius: 9999px;
-  background-color: var(--m-color-slider-key-point-foreground);
+  background-color: transparent;
   --tw-ring-shadow: 0 0 #0000 !important;
   --tw-inset-ring-shadow: 0 0 #0000 !important;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.06) !important;
+  box-shadow: none !important;
   scale: none !important;
-  transition: transform 140ms var(--m-ease-accelerate), box-shadow 140ms var(--m-ease-decelerate);
+  transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-${p}[data-slot="slider"][data-orientation="vertical"] [data-slot="slider-thumb"] {
-  width: 14px;
-  height: 14px;
+${p}[data-slot="slider"] [data-slot="slider-thumb"]::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background-color: var(--m-color-slider-key-point-foreground);
+  transform: translate(-50%, -50%);
 }
-${p}[data-slot="slider-thumb"]:focus-visible {
+${p}[data-slot="slider"] [data-slot="slider-thumb"]:focus-visible {
   outline: 2px solid var(--m-color-primary);
   outline-offset: 4px;
 }
 ${p}[data-slot="slider"]:not([data-disabled]) [data-slot="slider-thumb"]:active {
-  transform: ${pressFeedback ? "scale(1.18)" : "none"};
+  transform: ${pressFeedback ? "scale(1.4)" : "none"};
   scale: none;
 }
-
 ${p}[data-slot="button"] {
   ${corner(`${radius}px`)}
   translate: none;
@@ -214,12 +250,12 @@ ${p}[data-slot="button"][data-size="icon-lg"] {
   padding: 0;
 }
 
-${p}[data-slot="input"],
-${p}[data-slot="textarea"],
-${p}[data-slot="select-trigger"] {
+${p}[data-slot="input"][data-slot="input"],
+${p}[data-slot="textarea"][data-slot="textarea"],
+${p}[data-slot="select-trigger"][data-slot="select-trigger"] {
   ${corner(`${r12}px`)}
   min-height: 40px;
-  background-color: var(--m-color-surface-container-high);
+  background-color: var(--m-color-surface-container-highest);
   border: 1px solid transparent;
   color: var(--m-color-on-surface);
   transition: border-color 160ms var(--m-ease-decelerate), background-color 160ms var(--m-ease-decelerate);

@@ -17,8 +17,8 @@ HyperOS（MIUIX）已合并为单一插件包，在保留默认外壳独立主�
 
 1. `pnpm install`
 2. `pnpm build` 生成单一 ZIP 产物：
-   - `artifacts/community.shell.miuix-1.0.4.zip` — 融合外壳与多预设主题一体包。
-3. 在 Orahako「插件市场 → 本地安装」选择 `artifacts/community.shell.miuix-1.0.4.zip`。
+   - `artifacts/community.shell.miuix-1.0.6.zip` — 融合外壳与多预设主题一体包。
+3. 在 Orahako「插件市场 → 本地安装」选择 `artifacts/community.shell.miuix-1.0.6.zip`。
 4. 使用默认外壳 + MIUIX 主题：保持默认外壳，直接在「设置 → 外观 → 主题」选择任意 `MIUIX · xxx` 预设，或在「设置 → 外观」点击「启用 HyperOS (MIUIX) 外壳」。
 5. 使用融合外壳：切换到 HyperOS (MIUIX) 外壳后，既可在宿主「设置 → 外观 → 主题」继续应用默认主题/MIUIX 预设/第三方主题，也可点击「打开 MIUIX 设置」统一调整壁纸、强调色模式、材质、导航与动效。
 

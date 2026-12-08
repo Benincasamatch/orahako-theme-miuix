@@ -14,6 +14,7 @@ import {
   DialogTitle,
   GroupedList,
   GroupedListItem,
+  Input,
   Slider,
   Switch,
   Tabs,
@@ -33,7 +34,7 @@ function render(node: ReactNode): DocumentFragment {
 function skinStyle(
   element: Element,
   options: Parameters<typeof buildMiuixPrimitivesSkinCss>[0] = {},
-  state: { active?: boolean; reducedMotion?: boolean; focusVisible?: boolean; hostCss?: string } = {}
+  state: { active?: boolean; reducedMotion?: boolean; focusVisible?: boolean; hostCss?: string; pseudo?: "before" | "after" } = {}
 ) {
   const style = document.createElement("style")
   style.textContent = buildMiuixPrimitivesSkinCss({ scope: "theme", ...options }) + (state.hostCss ?? "")
@@ -51,6 +52,14 @@ function skinStyle(
         if (rule.type !== 1) continue
         const cssRule = rule as CSSStyleRule
         let selector = cssRule.selectorText
+        const suffix = state.pseudo ? `::${state.pseudo}` : null
+        const parts = selector
+          .split(",")
+          .map((part) => part.trim())
+          .filter((part) => (suffix ? part.endsWith(suffix) : !part.includes("::")))
+          .map((part) => (suffix ? part.slice(0, -suffix.length) : part))
+        if (parts.length === 0) continue
+        selector = parts.join(",")
         if (state.active) selector = selector.replaceAll(":active", "")
         if (state.focusVisible) selector = selector.replaceAll(":focus-visible", "")
         if (!element.matches(selector)) continue
@@ -140,23 +149,64 @@ describe("installed primitive skins", () => {
     const slider = render(createElement(Slider, { orientation: "vertical", defaultValue: [50], haptics: false }))
     const track = skinStyle(slot(slider, "slider-track"))
     expect(track.get("height")).toBe("100%")
-    expect(track.get("width")).toBe("26px")
+    expect(track.get("width")).toBe("var(--m-slider-track-thickness)")
   })
 
-  it.each(["horizontal", "vertical"] as const)("renders a rounded HyperOS capsule knob on %s sliders", (orientation) => {
+  it.each(["horizontal", "vertical"] as const)("keeps the %s slider key point on the capsule inset", (orientation) => {
     const slider = render(createElement(Slider, { orientation, defaultValue: [50], haptics: false }))
     const thumb = skinStyle(slot(slider, "slider-thumb"))
     const track = skinStyle(slot(slider, "slider-track"))
-    expect(thumb.get("width")).toBe("14px")
-    expect(thumb.get("height")).toBe("14px")
+    // Radix insets the thumb center by half the thumb box, so a box as thick as the
+    // track makes the key point travel exactly the capsule's half-thickness inset.
+    expect(thumb.get("width")).toBe("var(--m-slider-track-thickness)")
+    expect(thumb.get("height")).toBe("var(--m-slider-track-thickness)")
     expect(thumb.get("border-top-left-radius")).toBe("9999px")
-    expect(thumb.get("background-color")).toBe("var(--m-color-slider-key-point-foreground)")
-    expect(track.get(orientation === "horizontal" ? "height" : "width")).toBe("26px")
+    // The key point paints only the white dot on top of the capsule.
+    expect(thumb.get("background-color")).toBe("transparent")
+    expect(track.get(orientation === "horizontal" ? "height" : "width")).toBe("var(--m-slider-track-thickness)")
+    // The track carries no border, so the capsule fills exactly one track thickness.
+    expect(track.get("border-top-width")).toBe("0px")
+    expect(track.get("box-shadow")).toContain("inset 0 0 0 1px")
+    const dot = skinStyle(slot(slider, "slider-thumb"), {}, { pseudo: "before" })
+    expect(dot.get("width")).toBe("12px")
+    expect(dot.get("height")).toBe("12px")
+    expect(dot.get("background-color")).toBe("var(--m-color-slider-key-point-foreground)")
     const focused = skinStyle(slot(slider, "slider-thumb"), {}, { focusVisible: true })
     expect(focused.get("outline")).toBe("2px solid var(--m-color-primary)")
     const reduced = skinStyle(slot(slider, "slider-thumb"), {}, { active: true, reducedMotion: true })
     expect(reduced.get("transform")).toBe("none")
     expect(reduced.get("transition-property")).toBe("none")
+  })
+
+  it.each(["horizontal", "vertical"] as const)("draws the %s capsule as one pill sized from the published ratio", (orientation) => {
+    const slider = render(createElement(Slider, { orientation, defaultValue: [50], haptics: false }))
+    const range = skinStyle(slot(slider, "slider-range"))
+    // Radix's own range end drifts past the key point above 50%, so it never paints.
+    expect(range.get("background-color")).toBe("transparent")
+    const capsule = skinStyle(slot(slider, "slider-range"), {}, { pseudo: "before" })
+    expect(capsule.get("background-color")).toBe("var(--m-slider-fill)")
+    expect(capsule.get("border-top-left-radius")).toBe("9999px")
+    expect(capsule.get("border-bottom-right-radius")).toBe("9999px")
+    const horizontal = orientation === "horizontal"
+    expect(capsule.get(horizontal ? "width" : "height")).toBe(
+      "calc(100% + var(--m-slider-track-thickness) * (1 - var(--slider-ratio-to, 1)))"
+    )
+    // The other axis is stretched by the capsule's own inset.
+    if (horizontal) {
+      expect(capsule.get("top")).toBe("0px")
+      expect(capsule.get("bottom")).toBe("0px")
+    } else {
+      expect(capsule.get("width")).toBe("100%")
+      expect(capsule.get("bottom")).toBe("0px")
+    }
+    expect(skinStyle(slot(slider, "slider")).get("--m-slider-fill")).toBe("var(--m-color-primary)")
+  })
+
+  it("fills text fields with a readable surface instead of the card utility", () => {
+    const input = render(createElement(Input, { value: "45", readOnly: true }))
+    const styles = skinStyle(slot(input, "input"))
+    expect(styles.get("background-color")).toBe("var(--m-color-surface-container-highest)")
+    expect(styles.get("border-top-color")).toBe("transparent")
   })
 
   it.each(["horizontal", "vertical"] as const)("fills the track for installed %s sliders without host direction aliases", (orientation) => {
@@ -167,7 +217,8 @@ describe("installed primitive skins", () => {
         const range = slot(slider, "slider-range")
         const axis = orientation === "horizontal" ? "height" : "width"
         expect(skinStyle(range).get(axis)).toBe("100%")
-        expect(skinStyle(slot(slider, "slider-track")).get(axis)).toBe("26px")
+        expect(skinStyle(slot(slider, "slider-track")).get(axis)).toBe("var(--m-slider-track-thickness)")
+        expect(skinStyle(root).get("--m-slider-track-thickness")).toBe("26px")
         if (orientation === "vertical") {
           const styles = skinStyle(root)
           expect(styles.get("height")).toBe("100%")
