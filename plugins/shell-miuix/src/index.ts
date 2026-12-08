@@ -144,7 +144,7 @@ export const miuixShellPlugin = definePlugin({
         formatHref: (pluginId, pageId, params) => ctx.router.href({ pluginId, pageId, params }),
         navigate: (pluginId, pageId, params) => ctx.router.push({ pluginId, pageId, params }),
       })
-      const { tabs } = buildMobileBottomTabs({
+      const { scope: tabsScope, tabs } = buildMobileBottomTabs({
         navigation: uiSnapshot.navigation,
         pages: uiSnapshot.pages,
         activePage,
@@ -164,6 +164,7 @@ export const miuixShellPlugin = definePlugin({
         routeKey: routeKey(location),
         groups,
         tabs,
+        tabsScope,
         canRefresh: activePage?.pullRefresh !== undefined,
         showThemeToggle: ctx.appearance !== undefined,
         refresh: activePage?.pullRefresh ? () => activePage.pullRefresh?.onRefresh() : undefined,

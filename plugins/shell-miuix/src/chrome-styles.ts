@@ -151,6 +151,59 @@ html[data-orahako-shell="miuix"] body {
   gap: 2px;
   margin-left: auto;
 }
+.miuix-topbar-tabs {
+  display: none;
+  align-items: center;
+  gap: 2px;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.miuix-topbar[data-subtabs="true"] .miuix-topbar-title {
+  flex: 0 1 auto;
+}
+.miuix-topbar[data-subtabs="true"] .miuix-topbar-tabs::before {
+  content: "";
+  flex: none;
+  width: 1px;
+  height: 18px;
+  margin-inline: 6px 10px;
+  background-color: color-mix(in oklch, var(--m-color-on-surface) 18%, transparent);
+}
+.miuix-topbar-tabs::-webkit-scrollbar {
+  display: none;
+}
+.miuix-topbar-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 16px;
+  color: var(--m-color-on-surface-variant);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 180ms var(--m-ease-decelerate), color 180ms var(--m-ease-decelerate);
+}
+.miuix-topbar-tab svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.miuix-topbar-tab[data-active="true"] {
+  background-color: color-mix(in oklch, var(--m-color-primary) 14%, transparent);
+  color: var(--m-color-primary);
+}
+.miuix-topbar-tab:active {
+  transform: scale(0.97);
+}
+.miuix-topbar-tab-badge {
+  display: inline-flex;
+}
 .miuix-topbar-below {
   padding: 0 12px 8px;
 }
@@ -1091,6 +1144,9 @@ html.dark .miuix-mobile-tab-indicator {
 @media (min-width: 768px) {
   .miuix-desktop-only {
     display: inline-flex !important;
+  }
+  .miuix-topbar-tabs {
+    display: flex;
   }
   .miuix-topbar {
     left: var(--miuix-sidebar-width);

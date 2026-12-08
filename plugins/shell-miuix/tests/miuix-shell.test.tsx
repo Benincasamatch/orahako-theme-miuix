@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react"
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 import { Home, Settings, Star } from "lucide-react"
 import { useState, useSyncExternalStore, type ReactNode } from "react"
@@ -71,6 +71,7 @@ function makeChrome(overrides: Partial<ResolvedMiuixChrome> = {}): ResolvedMiuix
     routeKey: "nav:0",
     groups: [],
     tabs: [nav("首页", "index", true), nav("设置", "settings")],
+    tabsScope: "app",
     canRefresh: false,
     showThemeToggle: true,
     ...overrides,
@@ -240,6 +241,31 @@ describe("nav helpers", () => {
 })
 
 describe("miuix shell rendering", () => {
+  it("renders plugin section tabs in the header so they stay reachable on desktop", () => {
+    const onNavigate = vi.fn()
+    const { props } = makeProps({
+      chrome: {
+        tabsScope: "plugin",
+        tabs: [{ ...nav("发现", "plugins", true), onNavigate }, nav("已安装", "plugins")],
+      },
+    })
+    const view = render(<MiuixShell {...props} />)
+    const tabs = view.getByRole("navigation", { name: "MIUIX" })
+    expect(within(tabs).getAllByRole("link").map((link) => link.textContent)).toEqual(["发现", "已安装"])
+    const active = within(tabs).getByRole("link", { name: "发现" })
+    expect(active.getAttribute("aria-current")).toBe("page")
+    expect(active.getAttribute("data-active")).toBe("true")
+    expect(within(tabs).getByRole("link", { name: "已安装" }).getAttribute("aria-current")).toBeNull()
+    fireEvent.click(active)
+    expect(onNavigate).toHaveBeenCalledTimes(1)
+  })
+
+  it("leaves app primary tabs out of the header", () => {
+    const { props } = makeProps()
+    const view = render(<MiuixShell {...props} />)
+    expect(view.queryByRole("navigation", { name: "MIUIX" })).toBeNull()
+  })
+
   it("renders every public slot and marks the document as MIUIX", () => {
     const slotNames: string[] = []
     const { props } = makeProps({ slotNames })

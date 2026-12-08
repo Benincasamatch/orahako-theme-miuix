@@ -63,6 +63,8 @@ export type MiuixShellProps = DerivedComponentProps<
   MiuixShellInject
 >
 
+const NO_SUB_TABS: readonly ShellMobileTab[] = []
+
 export function MiuixShell(props: MiuixShellProps) {
   const {
     children,
@@ -276,6 +278,8 @@ export function MiuixShell(props: MiuixShellProps) {
       />}
       {!hideChrome && <TopAppBar
         title={title}
+        subTabs={chrome.tabsScope === "plugin" ? chrome.tabs : NO_SUB_TABS}
+        onNavigateTab={handleNavigateTab}
         showBack={chrome.showBack}
         largeTitle={largeTitle}
         refreshing={refreshing}

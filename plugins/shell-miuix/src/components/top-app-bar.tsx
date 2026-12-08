@@ -4,8 +4,12 @@ import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, us
 import { useEffect, useRef, useState } from "react"
 import type { ReactNode } from "react"
 
+import type { ShellMobileTab } from "../nav-helpers"
+
 export interface TopAppBarProps {
   title: string
+  subTabs: readonly ShellMobileTab[]
+  onNavigateTab: (tab: ShellMobileTab) => void
   showBack: boolean
   largeTitle: boolean
   refreshing: boolean
@@ -32,7 +36,7 @@ export interface TopAppBarProps {
 }
 
 export function TopAppBar({
-  title, showBack, largeTitle, refreshing, showRefresh, pullGesture,
+  title, subTabs, onNavigateTab, showBack, largeTitle, refreshing, showRefresh, pullGesture,
   showThemeToggle, isDark, headerActions, headerBelow, activity,
   sidebarExpanded, onToggleSidebar, sidebarLabel, onBack, onRefresh,
   onToggleTheme, onNavigateSettings, onOpenAppearance, backLabel, refreshLabel, themeLabel, settingsLabel, appearanceLabel,
@@ -85,7 +89,8 @@ export function TopAppBar({
   return (
     <header ref={header} className="miuix-topbar" data-shell-header
       data-variant={largeTitle ? "large" : "compact"}
-      data-scrolled={scrolled ? "true" : "false"} data-led-by-back={showBack ? "true" : "false"}>
+      data-scrolled={scrolled ? "true" : "false"} data-led-by-back={showBack ? "true" : "false"}
+      data-subtabs={subTabs.length > 0 ? "true" : "false"}>
       <div className="miuix-topbar-row">
         <button type="button" className="miuix-icon-button miuix-desktop-only"
           aria-label={sidebarLabel} aria-expanded={sidebarExpanded} onClick={onToggleSidebar}>
@@ -98,6 +103,29 @@ export function TopAppBar({
           opacity: collapsing ? (reducedMotion ? smallOpacity : springOpacity) : 1,
           y: collapsing ? (reducedMotion ? smallY : springY) : 0,
         }}>{title}</motion.div>
+        {subTabs.length > 0 ? (
+          <nav className="miuix-topbar-tabs" aria-label={title}>
+            {subTabs.map((tab) => {
+              const Icon = tab.icon
+              const Badge = tab.badge
+              return (
+                <a key={tab.id} href={tab.href} className="miuix-topbar-tab"
+                  data-active={tab.isActive ? "true" : "false"}
+                  aria-current={tab.isActive ? "page" : undefined}
+                  onClick={(event) => {
+                    if (event.defaultPrevented || event.button !== 0
+                      || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                    event.preventDefault()
+                    onNavigateTab(tab)
+                  }}>
+                  <Icon />
+                  <span>{tab.label}</span>
+                  {Badge ? <span className="miuix-topbar-tab-badge"><Badge /></span> : null}
+                </a>
+              )
+            })}
+          </nav>
+        ) : null}
         <div className="miuix-topbar-actions">
           {headerActions}
           {showRefresh ? <button type="button" className="miuix-icon-button"
