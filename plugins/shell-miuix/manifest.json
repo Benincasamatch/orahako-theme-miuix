@@ -1,7 +1,7 @@
 {
   "id": "community.shell.miuix",
   "name": "HyperOS (MIUIX)",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "apiVersion": 1,
   "kind": "shell",
   "minAppVersion": "0.15.0",

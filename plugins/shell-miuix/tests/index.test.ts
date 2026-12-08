@@ -262,7 +262,7 @@ describe("restoring the host default shell", () => {
     expect(app.registeredThemeIds.length).toBeGreaterThan(0)
     expect(app.settingsSpec).toMatchObject({ id: "miuix-appearance", order: 15 })
     expect(app.registeredNavs).toEqual([
-      expect.objectContaining({ id: "miuix-appearance", group: "plugins", primary: false, sidebar: true }),
+      expect.objectContaining({ id: "miuix-appearance", group: "extras", primary: false, sidebar: true }),
     ])
     app.controls.activateShell?.()
     expect(app.setActiveShell).toHaveBeenCalledWith("community.shell.miuix:miuix")

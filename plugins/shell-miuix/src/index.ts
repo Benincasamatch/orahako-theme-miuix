@@ -299,7 +299,7 @@ export const miuixShellPlugin = definePlugin({
       titleKey: "appearance.title",
       page: "miuix-appearance",
       icon: SlidersHorizontal,
-      group: "plugins",
+      group: "extras",
       order: 90,
       primary: false,
       sidebar: true,
