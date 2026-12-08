@@ -56,7 +56,8 @@ export const miuixShellDictionary = defineDictionary({
       transitionFolme: "Folme 弹簧",
       transitionFade: "淡入淡出",
       transitionNone: "无",
-      resetDescription: "恢复 MIUIX 的推荐值，不影响壁纸图片。",
+      shellInactiveTitle: "当前未启用 HyperOS (MIUIX) 外壳",
+      shellInactiveDescription: "你正在使用其他界面外壳；壁纸、材质与导航等设置将在启用 MIUIX 外壳后生效。",
       resetConfirm: "已恢复默认外观",
     },
     background: {
@@ -188,7 +189,8 @@ export const miuixShellDictionary = defineDictionary({
       transitionFolme: "Folme spring",
       transitionFade: "Fade",
       transitionNone: "None",
-      resetDescription: "Restores MIUIX recommended values; the wallpaper image is kept.",
+      shellInactiveTitle: "HyperOS (MIUIX) shell is not enabled",
+      shellInactiveDescription: "Another shell is currently active. Wallpaper, material, and navigation settings take effect once MIUIX is enabled.",
       resetConfirm: "Appearance restored",
     },
     background: {

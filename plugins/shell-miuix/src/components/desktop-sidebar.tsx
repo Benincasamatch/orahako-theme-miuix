@@ -87,6 +87,28 @@ export function DesktopSidebar({
     [onNavigate],
   )
 
+  const mainGroups = groups.filter((group) => group.group !== "account")
+  const accountItems = groups.filter((group) => group.group === "account").flatMap((group) => group.items)
+
+  const renderItem = (item: ShellSidebarItem) => {
+    const Icon = item.icon
+    return (
+      <a
+        key={item.id}
+        href={item.href}
+        aria-label={item.title}
+        className="miuix-sidebar-item"
+        data-active={item.isActive ? "true" : "false"}
+        aria-current={item.isActive ? "page" : undefined}
+        title={item.title}
+        onClick={(event) => handleClick(event, item)}
+      >
+        <Icon />
+        <span>{item.title}</span>
+      </a>
+    )
+  }
+
   return (
     <aside className="miuix-sidebar" data-mode={mode} aria-label="Sidebar">
       <div className="miuix-sidebar-inner">
@@ -94,29 +116,20 @@ export function DesktopSidebar({
           <span className="miuix-sidebar-app-icon" aria-hidden="true" />
           <span>{appName}</span>
         </div>
-        {groups.map((group) => (
-          <div key={group.group} className="miuix-sidebar-group">
-            <div className="miuix-sidebar-label">{group.label}</div>
-            {group.items.map((item) => {
-              const Icon = item.icon
-              return (
-                <a
-                  key={item.id}
-                  href={item.href}
-                  aria-label={item.title}
-                  className="miuix-sidebar-item"
-                  data-active={item.isActive ? "true" : "false"}
-                  aria-current={item.isActive ? "page" : undefined}
-                  title={item.title}
-                  onClick={(event) => handleClick(event, item)}
-                >
-                  <Icon />
-                  <span>{item.title}</span>
-                </a>
-              )
-            })}
-          </div>
-        ))}
+        <div className="miuix-sidebar-content">
+          {mainGroups.map((group) => (
+            <div key={group.group} className="miuix-sidebar-group" data-group={group.group}>
+              <div className="miuix-sidebar-label">{group.label}</div>
+              {group.items.map(renderItem)}
+            </div>
+          ))}
+          {accountItems.length > 0 ? (
+            <div className="miuix-sidebar-group miuix-sidebar-account" data-group="account">
+              <div className="miuix-sidebar-separator" aria-hidden="true" />
+              {accountItems.map(renderItem)}
+            </div>
+          ) : null}
+        </div>
         {footer ? <div className="miuix-sidebar-footer">{footer}</div> : null}
       </div>
       {mode === "expanded" ? (

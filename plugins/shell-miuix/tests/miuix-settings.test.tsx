@@ -13,6 +13,7 @@ import {
 import { MiuixBackgroundMedia } from "../src/background-media"
 import { AppearanceControls, type AppearanceControlsProps } from "../src/components/appearance-controls"
 import { MiuixSettingsPage, type MiuixSettingsPageProps } from "../src/pages/miuix-settings-page"
+import { MiuixShellStyleContext } from "../src/shell-styles"
 import { MIUIX_INITIAL_STATE, miuixShellStore, type MiuixShellState } from "../src/store"
 
 const disposables: { dispose(): void }[] = []
@@ -379,6 +380,116 @@ describe("MIUIX settings", () => {
       restoreShell: vi.fn(),
     } as unknown as AppearanceControlsProps} />)
     expect(view.queryByRole("button", { name: "controls.open" })).toBeNull()
+  })
+
+  it("loads scoped CSS on MiuixSettingsPage when rendered outside MiuixShell without leaking to documentElement", () => {
+    const { instance, props } = backgroundSettings()
+    const appearanceSource = createObservableSource<AppearanceSnapshot>({
+      colorMode: "light",
+      resolvedColorMode: "light",
+      isDark: false,
+    })
+    const useAppearance = <R = AppearanceSnapshot,>(selector?: (value: AppearanceSnapshot) => R): R => {
+      const value = useSyncExternalStore(appearanceSource.subscribe, appearanceSource.getSnapshot)
+      return selector ? selector(value) : (value as R)
+    }
+    const view = render(<MiuixSettingsPage {...props} useAppearance={useAppearance} />)
+
+    const root = view.container.querySelector("[data-miuix-settings-root]")!
+    expect(root.getAttribute("data-dark")).toBe("false")
+    expect(view.container.querySelectorAll("style[data-miuix-settings-tokens]")).toHaveLength(1)
+    expect(view.container.querySelectorAll("style[data-miuix-settings-skin]")).toHaveLength(1)
+    expect(view.container.querySelectorAll("style[data-miuix-settings-styles]")).toHaveLength(1)
+
+    const fileInput = view.getByLabelText("background.upload")
+    expect(getComputedStyle(fileInput).display).toBe("none")
+    expect(getComputedStyle(root).getPropertyValue("--m-color-surface-container").trim()).toBe("#ffffff")
+    expect(document.documentElement.dataset.orahakoShell).toBeUndefined()
+    expect(getComputedStyle(document.documentElement).getPropertyValue("--m-color-surface")).toBe("")
+
+    act(() => appearanceSource.set({ colorMode: "dark", resolvedColorMode: "dark", isDark: true }))
+    expect(root.getAttribute("data-dark")).toBe("true")
+    expect(getComputedStyle(root).getPropertyValue("--m-color-surface-container").trim()).toBe("#1c1c1e")
+
+    act(() => instance.actions.setCardStyle("glass"))
+    expect(root.getAttribute("data-card-style")).toBe("glass")
+    expect(getComputedStyle(root).getPropertyValue("--m-card-opacity").trim()).toBe("0.88")
+  })
+
+  it("omits duplicate scoped settings and controls style tags when inside MiuixShell", () => {
+    const { props } = backgroundSettings()
+    const view = render(
+      <MiuixShellStyleContext.Provider value={true}>
+        <MiuixSettingsPage {...props} />
+        <AppearanceControls
+          {...({
+            ...settings(),
+            usePreference: () => ({ activeShell: "community.shell.miuix:miuix" }),
+            navigate: vi.fn(),
+            restoreShell: vi.fn(),
+          } as unknown as AppearanceControlsProps)}
+        />
+      </MiuixShellStyleContext.Provider>,
+    )
+    expect(view.container.querySelector("style[data-miuix-settings-tokens]")).toBeNull()
+    expect(view.container.querySelector("style[data-miuix-settings-skin]")).toBeNull()
+    expect(view.container.querySelector("style[data-miuix-settings-styles]")).toBeNull()
+    expect(view.container.querySelector("style[data-miuix-controls-styles]")).toBeNull()
+  })
+
+  it("injects controls styles outside MiuixShell without applying an item divider to the first row", () => {
+    const view = render(
+      <AppearanceControls
+        {...({
+          ...settings(),
+          usePreference: () => ({ activeShell: "orahako.shell:default" }),
+          activateShell: vi.fn(),
+          navigate: vi.fn(),
+          restoreShell: vi.fn(),
+        } as unknown as AppearanceControlsProps)}
+      />,
+    )
+    const style = view.container.querySelector("style[data-miuix-controls-styles]")
+    expect(style?.textContent).toContain("var(--m-color-divider-line, var(--border))")
+    const controls = view.container.querySelector(".miuix-controls")!
+    const openBtn = view.getByRole("button", { name: "controls.open" })
+    const activateBtn = view.getByRole("button", { name: "controls.activateShell" })
+    expect(controls.children[0]?.tagName).toBe("STYLE")
+    expect(openBtn.matches(".miuix-controls > :not(style) + :not(style)")).toBe(false)
+    expect(activateBtn.matches(".miuix-controls > :not(style) + :not(style)")).toBe(true)
+  })
+
+  it("shows an inactive-shell prompt with quick enable button and hides the two removed hints", () => {
+    const { props } = backgroundSettings()
+    const preference = createObservableSource<PluginHostPreferenceSnapshot>({ activeShell: "orahako.shell:default" })
+    const usePreference = <R = PluginHostPreferenceSnapshot>(selector?: (v: PluginHostPreferenceSnapshot) => R): R => {
+      const value = useSyncExternalStore(preference.subscribe, preference.getSnapshot)
+      return selector ? selector(value) : (value as R)
+    }
+    const activateShell = vi.fn(() => preference.set({ activeShell: "community.shell.miuix:miuix" }))
+    const view = render(<MiuixSettingsPage {...props} usePreference={usePreference} activateShell={activateShell} />)
+
+    expect(view.queryByText("appearance.description")).toBeNull()
+    expect(view.queryByText("appearance.resetDescription")).toBeNull()
+
+    const notice = view.getByTestId("miuix-shell-inactive-notice")
+    expect(within(notice).getByText("appearance.shellInactiveTitle")).toBeTruthy()
+    expect(within(notice).getByText("appearance.shellInactiveDescription")).toBeTruthy()
+    fireEvent.click(within(notice).getByRole("button", { name: "controls.activateShell" }))
+    expect(activateShell).toHaveBeenCalledTimes(1)
+    expect(view.queryByTestId("miuix-shell-inactive-notice")).toBeNull()
+
+    act(() => preference.set({ activeShell: "orahako.shell:default" }))
+    view.rerender(
+      <MiuixShellStyleContext.Provider value={true}>
+        <MiuixSettingsPage
+          {...props}
+          usePreference={usePreference}
+          activateShell={activateShell}
+        />
+      </MiuixShellStyleContext.Provider>,
+    )
+    expect(view.queryByTestId("miuix-shell-inactive-notice")).toBeNull()
   })
 })
 

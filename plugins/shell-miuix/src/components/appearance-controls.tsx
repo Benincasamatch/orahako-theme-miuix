@@ -2,6 +2,9 @@ import type { DerivedComponentProps, ObservableSource, PluginHostPreferenceSnaps
 import { GroupedListItem } from "@orahako/ui-primitives"
 import { RotateCcw, SlidersHorizontal, Sparkles } from "lucide-react"
 
+import { MIUIX_CONTROLS_CSS } from "../chrome-styles"
+import { useInMiuixShell } from "../shell-styles"
+
 
 interface AppearanceControlsInject {
   hooks: {
@@ -30,9 +33,11 @@ export function AppearanceControls({
   activateShell,
 }: AppearanceControlsProps) {
   const preference = usePreference()
+  const inMiuixShell = useInMiuixShell()
   if (preference === undefined) {
     return null
   }
+  const styles = !inMiuixShell ? <style data-miuix-controls-styles>{MIUIX_CONTROLS_CSS}</style> : null
   const activeShell = preference.activeShell
   if (activeShell !== MIUIX_SHELL_ID) {
     if (!activateShell) {
@@ -40,6 +45,7 @@ export function AppearanceControls({
     }
     return (
       <div className="miuix-controls">
+        {styles}
         <GroupedListItem
           icon={<SlidersHorizontal className="size-4" />}
           title={t("controls.open")}
@@ -57,6 +63,7 @@ export function AppearanceControls({
 
   return (
     <div className="miuix-controls">
+      {styles}
       <GroupedListItem
         icon={<SlidersHorizontal className="size-4" />}
         title={t("controls.open")}

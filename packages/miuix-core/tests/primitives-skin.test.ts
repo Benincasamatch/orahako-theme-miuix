@@ -294,7 +294,33 @@ describe("installed primitive skins", () => {
     const shellCss = buildMiuixPrimitivesSkinCss({ scope: "shell", squircleEnabled: false })
     expect(shellCss).toContain("corner-shape: round;")
     expect(shellCss).not.toContain("corner-shape: superellipse(1.6);")
+    const settingsCss = buildMiuixPrimitivesSkinCss({ scope: "settings", squircleEnabled: false })
+    expect(settingsCss).toContain(":where([data-miuix-settings-root])")
+    expect(settingsCss).toContain("[data-miuix-settings-root], [data-miuix-settings-root] *")
+    expect(settingsCss).not.toContain(":root")
+    expect(settingsCss).toContain("corner-shape: round;")
     const themeCss = buildMiuixPrimitivesSkinCss({ scope: "theme", squircleEnabled: false })
     expect(themeCss).not.toContain("corner-shape:")
+  })
+
+  it("scopes settings skin rules strictly to [data-miuix-settings-root]", () => {
+    const css = buildMiuixPrimitivesSkinCss({ scope: "settings" })
+    const outside = renderIntoDom(createElement(Button, null, "Outside"))
+    const inside = renderIntoDom(
+      createElement("section", { "data-miuix-settings-root": "" }, createElement(Button, null, "Inside")),
+    )
+    const style = document.createElement("style")
+    style.textContent = css
+    document.head.append(style)
+    try {
+      const outsideBtn = outside.container.querySelector('[data-slot="button"]')!
+      const insideBtn = inside.container.querySelector('[data-slot="button"]')!
+      expect(getComputedStyle(outsideBtn).minHeight).not.toBe("40px")
+      expect(getComputedStyle(insideBtn).minHeight).toBe("40px")
+    } finally {
+      style.remove()
+      outside.unmount()
+      inside.unmount()
+    }
   })
 })

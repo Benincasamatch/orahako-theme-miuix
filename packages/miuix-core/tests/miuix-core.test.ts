@@ -179,6 +179,31 @@ describe("MIUIX tokens", () => {
     expect(themeCss).toContain(":root")
     expect(themeCss).toContain(".dark")
     expect(themeCss).not.toContain("data-orahako-shell")
+
+    const settingsCss = buildMiuixTokensCss({ scope: "settings", cardStyle: "translucent", cardOpacity: 72 })
+    expect(settingsCss).toContain("[data-miuix-settings-root]")
+    expect(settingsCss).not.toContain(":root")
+    expect(settingsCss).not.toContain("data-orahako-shell")
+    expect(settingsCss).not.toContain("body {")
+
+    const host = document.createElement("div")
+    const root = document.createElement("section")
+    root.setAttribute("data-miuix-settings-root", "")
+    document.body.append(host, root)
+    const style = document.createElement("style")
+    style.textContent = settingsCss
+    document.head.append(style)
+    try {
+      expect(getComputedStyle(host).getPropertyValue("--m-color-surface")).toBe("")
+      expect(getComputedStyle(root).getPropertyValue("--m-color-surface").trim()).toBe(MIUIX_LIGHT_COLORS.surface)
+      expect(getComputedStyle(root).getPropertyValue("--m-card-opacity").trim()).toBe("0.72")
+      root.setAttribute("data-dark", "true")
+      expect(getComputedStyle(root).getPropertyValue("--m-color-surface").trim()).toBe(MIUIX_DARK_COLORS.surface)
+    } finally {
+      style.remove()
+      host.remove()
+      root.remove()
+    }
   })
 
   it("keeps host primary tokens only when requested", () => {

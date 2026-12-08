@@ -250,6 +250,10 @@ export const miuixShellPlugin = definePlugin({
     declareMiuixShellSlots(ctx.slots)
     const disposeThemes = registerMiuixThemes(ctx.ui)
 
+    const activateShell = ctx.packageRuntime?.setActiveShell
+      ? () => ctx.packageRuntime?.setActiveShell?.(MIUIX_SHELL_ID)
+      : undefined
+
     const createSettingsPageInject = () => ({
       hooks: {
         store: store.source,
@@ -265,6 +269,7 @@ export const miuixShellPlugin = definePlugin({
       setActiveTheme: ctx.packageRuntime?.setActiveTheme
         ? (themeId?: string) => ctx.packageRuntime?.setActiveTheme?.(themeId)
         : undefined,
+      activateShell,
     })
 
     ctx.ui.registerPage(
@@ -319,9 +324,7 @@ export const miuixShellPlugin = definePlugin({
             },
             navigate: (pageId: string) => ctx.router.push({ pluginId: MIUIX_PLUGIN_ID, pageId }),
             restoreShell: restoreDefaultShell,
-            activateShell: ctx.packageRuntime?.setActiveShell
-              ? () => ctx.packageRuntime?.setActiveShell?.(MIUIX_SHELL_ID)
-              : undefined,
+            activateShell,
           }),
         },
         AppearanceControls,

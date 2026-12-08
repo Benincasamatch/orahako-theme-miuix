@@ -20,6 +20,7 @@ import { MobileNav } from "../src/components/mobile-nav"
 import { DesktopSidebar } from "../src/components/desktop-sidebar"
 import { MiuixShell, type MiuixShellProps } from "../src/miuix-shell"
 import { buildMobileBottomTabs, buildSidebarGroups, isPagePrimary, resolveActivePageForLocation } from "../src/nav-helpers"
+import { MiuixSettingsPage, type MiuixSettingsPageProps } from "../src/pages/miuix-settings-page"
 import { MIUIX_INITIAL_STATE, miuixShellStore, type MiuixShellState } from "../src/store"
 import type { ResolvedMiuixChrome } from "../src/types"
 
@@ -807,5 +808,74 @@ describe("shell interaction edge cases", () => {
     expect(MIUIX_CHROME_CSS).toContain("white-space: nowrap;")
     expect(MIUIX_CHROME_CSS).toContain(".miuix-slider-header")
     expect(MIUIX_CHROME_CSS).not.toContain("float: right;")
+  })
+
+  it("provides shell style context to MiuixSettingsPage inside MiuixShell without duplicating settings style tags", () => {
+    const { props, instance } = makeProps()
+    const settingsProps = {
+      useStore: <T,>(selector: (value: MiuixShellState) => T) => selector(MIUIX_INITIAL_STATE),
+      actions: instance.actions,
+      useBackgroundUrl: () => null,
+      useAppearance: () => ({ colorMode: "system", resolvedColorMode: "light", isDark: false }),
+      saveBackground: vi.fn(async () => true),
+      removeBackground: vi.fn(async () => {}),
+      t: (key: string) => key,
+    } as unknown as MiuixSettingsPageProps
+    const view = render(
+      <MiuixShell {...props}>
+        <MiuixSettingsPage {...settingsProps} />
+      </MiuixShell>,
+    )
+    expect(view.container.querySelector("style[data-miuix-shell-styles]")).not.toBeNull()
+    expect(view.container.querySelector("style[data-miuix-settings-tokens]")).toBeNull()
+    expect(view.container.querySelector("style[data-miuix-settings-skin]")).toBeNull()
+    expect(view.container.querySelector("style[data-miuix-settings-styles]")).toBeNull()
+    instance.dispose()
+  })
+
+  it("docks the account (plugins) sidebar group at the bottom above the footer like native", () => {
+    const groups = [
+      {
+        group: "main",
+        label: "主页",
+        items: [
+          { id: "demo.app:home", pluginId: "demo.app", pageId: "index", title: "总览", href: "/?plugin=demo.app&page=index", icon: Home, group: "main", isActive: true, onNavigate: () => {} },
+        ],
+      },
+      {
+        group: "account",
+        label: "账户",
+        items: [
+          { id: "orahako.plugin-manager:plugins", pluginId: "orahako.plugin-manager", pageId: "plugins", title: "插件", href: "/?plugin=orahako.plugin-manager&page=plugins", icon: Star, group: "account", isActive: false, onNavigate: () => {} },
+        ],
+      },
+    ]
+    const view = render(
+      <DesktopSidebar
+        appName="酸橙盒"
+        mode="expanded"
+        width={268}
+        groups={groups}
+        footer={<div data-testid="sidebar-footer">个人资料</div>}
+        onNavigate={() => {}}
+        onResize={() => {}}
+      />,
+    )
+    const content = view.container.querySelector(".miuix-sidebar-content")!
+    const renderedGroups = [...content.children]
+    expect(renderedGroups.map((el) => el.getAttribute("data-group"))).toEqual(["main", "account"])
+    const accountGroup = renderedGroups[1]!
+    expect(accountGroup.classList.contains("miuix-sidebar-account")).toBe(true)
+    expect(accountGroup.querySelector(".miuix-sidebar-separator")).not.toBeNull()
+    expect(accountGroup.querySelector(".miuix-sidebar-label")).toBeNull()
+    expect(accountGroup.textContent).toBe("插件")
+    expect(view.getByTestId("sidebar-footer").closest(".miuix-sidebar-footer")).not.toBeNull()
+    expect(view.getByRole("separator").classList.contains("miuix-sidebar-resize")).toBe(true)
+
+    expect(MIUIX_CHROME_CSS).toMatch(/\.miuix-sidebar-content\s*\{[^}]*flex:\s*1 1 0%;[^}]*overflow-y:\s*auto;/s)
+    expect(MIUIX_CHROME_CSS).toMatch(/\.miuix-sidebar-account\s*\{[^}]*margin-top:\s*auto;/s)
+    const footerRule = MIUIX_CHROME_CSS.match(/\.miuix-sidebar-footer\s*\{[^}]*\}/)?.[0] ?? ""
+    expect(footerRule).toContain("flex: none;")
+    expect(footerRule).not.toContain("margin-top: auto;")
   })
 })

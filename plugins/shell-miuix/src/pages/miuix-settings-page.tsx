@@ -8,14 +8,17 @@ import type {
   PluginUIServiceSnapshot,
 } from "@orahako/sdk"
 import { Button } from "@orahako/ui-primitives"
-import { Check } from "lucide-react"
-import { useRef, useState } from "react"
+import { Check, Sparkles } from "lucide-react"
+import { useMemo, useRef, useState } from "react"
 import type { CSSProperties, ChangeEvent } from "react"
 
+import { MIUIX_SETTINGS_CSS } from "../chrome-styles"
+import { MIUIX_SHELL_ID } from "../components/appearance-controls"
 import { CustomAccentControls } from "../components/custom-accent-controls"
 import { LayoutSettings } from "../components/layout-settings"
 import { MiuixSlider } from "../components/miuix-slider"
 import { formatMiuixThemeId } from "../register-themes"
+import { buildMiuixScopedStyles, useInMiuixShell } from "../shell-styles"
 import { type MiuixShellState, type MiuixShellStoreActions } from "../store"
 
 const EMPTY_PREFERENCE: PluginHostPreferenceSnapshot = {}
@@ -77,6 +80,7 @@ interface MiuixSettingsPageInject {
   removeBackground: () => Promise<void>
   setColorMode?: (mode: AppearanceColorMode) => void
   setActiveTheme?: (themeId?: string) => void
+  activateShell?: () => void
 }
 
 export type MiuixSettingsPageProps = DerivedComponentProps<
@@ -99,24 +103,50 @@ export function MiuixSettingsPage({
   useUi = defaultUseUi,
   setColorMode,
   setActiveTheme,
+  activateShell,
 }: MiuixSettingsPageProps) {
   const url = useBackgroundUrl()
   const appearance = useAppearance()
   const preference = usePreference()
   const ui = useUi()
-  const backgroundStyle = useStore((state) => state.backgroundStyle)
-  const overlayOpacity = useStore((state) => state.backgroundOverlayOpacity)
-  const blurAmount = useStore((state) => state.backgroundBlurAmount)
-  const blurEnabled = useStore((state) => state.blurEnabled)
-  const backgroundImage = useStore((state) => state.backgroundImage)
-  const cardStyle = useStore((state) => state.cardStyle)
-  const cardOpacity = useStore((state) => state.cardOpacity)
-  const accentMode = useStore((state) => state.accentMode)
-  const presetAccentHex = useStore((state) => state.presetAccentHex)
-  const customAccentHex = useStore((state) => state.customAccentHex)
-  const surfaceTintMode = useStore((state) => state.surfaceTintMode)
-  const palette = useStore((state) => state.backgroundPalette)
-  const seedIndex = useStore((state) => state.backgroundSeedIndex)
+  const inMiuixShell = useInMiuixShell()
+  const state = useStore((value) => value)
+  const {
+    backgroundStyle,
+    backgroundOverlayOpacity: overlayOpacity,
+    backgroundBlurAmount: blurAmount,
+    blurEnabled,
+    backgroundImage,
+    cardStyle,
+    cardOpacity,
+    accentMode,
+    presetAccentHex,
+    customAccentHex,
+    surfaceTintMode,
+    backgroundPalette: palette,
+    backgroundSeedIndex: seedIndex,
+    squircleEnabled,
+    pressFeedback,
+  } = state
+  const scopedStyles = useMemo(
+    () => (inMiuixShell ? null : buildMiuixScopedStyles(state, url, "settings")),
+    [
+      inMiuixShell,
+      accentMode,
+      presetAccentHex,
+      customAccentHex,
+      palette,
+      seedIndex,
+      backgroundStyle,
+      url,
+      cardStyle,
+      cardOpacity,
+      blurEnabled,
+      surfaceTintMode,
+      squircleEnabled,
+      pressFeedback,
+    ],
+  )
   const activeThemeId = preference.activeTheme
   const activeThemeEntry = activeThemeId
     ? ui.themes.find(
@@ -197,12 +227,54 @@ export function MiuixSettingsPage({
       ? t("background.cardDemoSubtitleGlass", { opacity: effectiveMaterialOpacity })
       : t("background.cardDemoSubtitleTranslucent", { opacity: effectiveMaterialOpacity })
 
+  const skipCardBackdropBlur = backgroundStyle === "blur-overlay" && Boolean(url)
+  const isMiuixShellActive =
+    inMiuixShell ||
+    preference.activeShell === MIUIX_SHELL_ID ||
+    preference.activeShell === "miuix"
+
   return (
-    <section className="miuix-page">
+    <section
+      className="miuix-page"
+      data-miuix-settings-root=""
+      data-dark={appearance.isDark ? "true" : "false"}
+      data-blur={blurEnabled ? "true" : "false"}
+      data-card-style={cardStyle}
+      data-card-blur={skipCardBackdropBlur ? "false" : "true"}
+      data-press-feedback={pressFeedback}
+    >
+      {scopedStyles ? (
+        <>
+          <style data-miuix-settings-tokens>{scopedStyles.tokensCss}</style>
+          <style data-miuix-settings-skin>{scopedStyles.skinCss}</style>
+          <style data-miuix-settings-styles>{MIUIX_SETTINGS_CSS}</style>
+        </>
+      ) : null}
       <header className="miuix-page-header">
         <h1 className="miuix-page-title">{t("appearance.title")}</h1>
-        <p className="miuix-page-description">{t("appearance.description")}</p>
       </header>
+
+      {!isMiuixShellActive && activateShell ? (
+        <div
+          className="miuix-surface miuix-shell-notice"
+          role="region"
+          aria-label={t("appearance.shellInactiveTitle")}
+          data-testid="miuix-shell-inactive-notice"
+        >
+          <div className="miuix-shell-notice-body">
+            <span className="miuix-shell-notice-icon" aria-hidden="true">
+              <Sparkles size={18} />
+            </span>
+            <div className="miuix-shell-notice-copy">
+              <div className="miuix-field-label">{t("appearance.shellInactiveTitle")}</div>
+              <div className="miuix-field-hint">{t("appearance.shellInactiveDescription")}</div>
+            </div>
+          </div>
+          <Button type="button" variant="default" size="sm" onClick={activateShell}>
+            {t("controls.activateShell")}
+          </Button>
+        </div>
+      ) : null}
 
       {setColorMode ? (
         <>
@@ -527,7 +599,6 @@ export function MiuixSettingsPage({
         }}>
           {t("common.reset")}
         </Button>
-        <span className="miuix-field-hint">{t("appearance.resetDescription")}</span>
       </div>
     </section>
   )

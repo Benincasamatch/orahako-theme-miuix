@@ -11,11 +11,6 @@ import type {
   ShellOwnerProps,
 } from "@orahako/sdk"
 import { BackLayerProvider, HapticsProvider, Toaster, TooltipProvider } from "@orahako/ui-primitives"
-import {
-  buildMiuixPrimitivesSkinCss,
-  buildMiuixTokensCss,
-  parseHexToDynamicColorSeed,
-} from "@miuix/core"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { MotionConfig } from "motion/react"
 import type { CSSProperties } from "react"
@@ -28,7 +23,8 @@ import { TopAppBar } from "./components/top-app-bar"
 import { MIUIX_CHROME_CSS } from "./chrome-styles"
 import type { ShellMobileTab, ShellSidebarGroup, ShellSidebarItem } from "./nav-helpers"
 import { MIUIX_PLUGIN_ID } from "./register-themes"
-import { resolveAccentSeed, type MiuixShellState, type MiuixShellStoreActions } from "./store"
+import { buildMiuixScopedStyles, MiuixShellStyleContext } from "./shell-styles"
+import { type MiuixShellState, type MiuixShellStoreActions } from "./store"
 import type { ResolvedMiuixChrome } from "./types"
 
 interface MiuixShellInject {
@@ -175,39 +171,24 @@ export function MiuixShell(props: MiuixShellProps) {
   const pullGesture = chrome.canRefresh && chrome.activePage?.pullRefresh?.gesture !== false
 
 
-  const preserveHostPrimary = state.accentMode === "host"
   const skipCardBackdropBlur = state.backgroundStyle === "blur-overlay" && Boolean(backgroundUrl)
-  const accentSeed = useMemo(() => {
-    return resolveAccentSeed(state) ?? parseHexToDynamicColorSeed(state.presetAccentHex)
-  }, [state.accentMode, state.presetAccentHex, state.customAccentHex, state.backgroundPalette, state.backgroundSeedIndex])
-
-  const tokensCss = useMemo(
-    () =>
-      buildMiuixTokensCss({
-        scope: "shell",
-        preserveHostPrimary,
-        accentSeed:
-          preserveHostPrimary || (state.accentMode === "preset" && state.presetAccentHex === "#3482ff")
-            ? undefined
-            : accentSeed,
-        cardStyle: state.cardStyle,
-        cardOpacity: state.cardOpacity,
-        blurEnabled: state.blurEnabled,
-        surfaceTintMode: state.surfaceTintMode,
-        skipCardBackdropBlur,
-      }),
-    [preserveHostPrimary, accentSeed, state.accentMode, state.presetAccentHex, state.cardStyle, state.cardOpacity, state.blurEnabled, state.surfaceTintMode, skipCardBackdropBlur],
-  )
-
-  const skinCss = useMemo(
-    () =>
-      buildMiuixPrimitivesSkinCss({
-        scope: "shell",
-        squircleEnabled: state.squircleEnabled,
-        blurEnabled: state.blurEnabled,
-        pressFeedback: state.pressFeedback,
-      }),
-    [state.squircleEnabled, state.blurEnabled, state.pressFeedback],
+  const { tokensCss, skinCss } = useMemo(
+    () => buildMiuixScopedStyles(state, backgroundUrl, "shell"),
+    [
+      state.accentMode,
+      state.presetAccentHex,
+      state.customAccentHex,
+      state.backgroundPalette,
+      state.backgroundSeedIndex,
+      state.backgroundStyle,
+      backgroundUrl,
+      state.cardStyle,
+      state.cardOpacity,
+      state.blurEnabled,
+      state.surfaceTintMode,
+      state.squircleEnabled,
+      state.pressFeedback,
+    ],
   )
 
   const showRefresh = chrome.canRefresh
@@ -355,21 +336,23 @@ export function MiuixShell(props: MiuixShellProps) {
       <style data-miuix-tokens>{tokensCss}</style>
       <style data-miuix-skin>{skinCss}</style>
       <style data-miuix-shell-styles>{MIUIX_CHROME_CSS}</style>
-      <MotionConfig reducedMotion="user">
-      <BackLayerProvider registerBackHandler={registerBackHandler}>
-        <HapticsProvider perform={performHaptic}>
-          <TooltipProvider delayDuration={200}>
-            {renderSlotChain("shell.gate", shellBody)}
-            <Toaster
-              position={mobileViewport ? "top-center" : "bottom-right"}
-              offset={mobileViewport ? "calc(var(--miuix-topbar-height, 52px) + 12px)" : 24}
-              mobileOffset={{ top: "calc(var(--miuix-topbar-height, 52px) + 12px)", right: 16, bottom: 16, left: 16 }}
-              theme={appearance.isDark ? "dark" : "light"}
-            />
-          </TooltipProvider>
-        </HapticsProvider>
-      </BackLayerProvider>
-      </MotionConfig>
+      <MiuixShellStyleContext.Provider value={true}>
+        <MotionConfig reducedMotion="user">
+          <BackLayerProvider registerBackHandler={registerBackHandler}>
+            <HapticsProvider perform={performHaptic}>
+              <TooltipProvider delayDuration={200}>
+                {renderSlotChain("shell.gate", shellBody)}
+                <Toaster
+                  position={mobileViewport ? "top-center" : "bottom-right"}
+                  offset={mobileViewport ? "calc(var(--miuix-topbar-height, 52px) + 12px)" : 24}
+                  mobileOffset={{ top: "calc(var(--miuix-topbar-height, 52px) + 12px)", right: 16, bottom: 16, left: 16 }}
+                  theme={appearance.isDark ? "dark" : "light"}
+                />
+              </TooltipProvider>
+            </HapticsProvider>
+          </BackLayerProvider>
+        </MotionConfig>
+      </MiuixShellStyleContext.Provider>
     </div>
   )
 }

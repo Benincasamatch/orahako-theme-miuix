@@ -135,7 +135,10 @@ function applyShell(options: {
   > & {
     readonly hooks: { readonly preference: ObservableSource<PluginHostPreferenceSnapshot> }
   }
-  const page = pageSpec!.inject!() as { readonly setActiveTheme?: (themeId?: string) => void }
+  const page = pageSpec!.inject!() as {
+    readonly setActiveTheme?: (themeId?: string) => void
+    readonly activateShell?: () => void
+  }
   const controls = controlsSpec!.inject!() as { readonly restoreShell: () => void; readonly activateShell?: () => void }
   shell.registerBackFallback()
 
@@ -265,6 +268,9 @@ describe("restoring the host default shell", () => {
       expect.objectContaining({ id: "miuix-appearance", group: "extras", primary: false, sidebar: true }),
     ])
     app.controls.activateShell?.()
+    expect(app.setActiveShell).toHaveBeenCalledWith("community.shell.miuix:miuix")
+    app.setActiveShell.mockClear()
+    app.page.activateShell?.()
     expect(app.setActiveShell).toHaveBeenCalledWith("community.shell.miuix:miuix")
     app.page.setActiveTheme?.("community.shell.miuix:xiaomi-orange")
     expect(app.setActiveTheme).toHaveBeenCalledWith("community.shell.miuix:xiaomi-orange")

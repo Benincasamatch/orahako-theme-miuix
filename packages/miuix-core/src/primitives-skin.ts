@@ -13,6 +13,12 @@ function corner(radius: string): string {
   return `border-radius: ${radius};`
 }
 
+const SCOPE_ROOT: Record<MiuixTokenScope, string> = {
+  shell: 'html[data-orahako-shell="miuix"]',
+  settings: "[data-miuix-settings-root]",
+  theme: ":root",
+}
+
 /**
  * Skins the high-frequency `@orahako/ui-primitives` `data-slot` surfaces with
  * MIUIX measurements. Nothing here depends on Tailwind utilities: the shell and
@@ -20,8 +26,10 @@ function corner(radius: string): string {
  */
 export function buildMiuixPrimitivesSkinCss(options: MiuixPrimitivesSkinOptions = {}): string {
   const scope: MiuixTokenScope = options.scope ?? "shell"
+  const scrollbarRoot = SCOPE_ROOT[scope]
+  const scrollbarPrefix = scope === "theme" ? "" : `${scrollbarRoot} `
   // Scope the skin without outranking consumer-owned component layouts.
-  const p = scope === "shell" ? ':where(html[data-orahako-shell="miuix"]) ' : ""
+  const p = scope === "theme" ? "" : `:where(${scrollbarRoot}) `
   const radius = options.radiusBasePx ?? MIUIX_DEFAULT_RADIUS_PX
   const r12 = Math.round(radius * 0.75)
   const r18 = Math.round(radius * 1.125)
@@ -454,22 +462,22 @@ ${p}[data-slot="scroll-area-thumb"] {
 ${p}[data-slot="scroll-area-thumb"]:hover {
   background-color: color-mix(in srgb, var(--m-color-on-surface) 40%, transparent);
 }
-${scope === "shell" ? 'html[data-orahako-shell="miuix"], html[data-orahako-shell="miuix"] *' : ':root, :root *'} {
+${scrollbarRoot}, ${scrollbarRoot} * {
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--m-color-on-surface) 22%, transparent) transparent;
 }
-${scope === "shell" ? 'html[data-orahako-shell="miuix"] ::-webkit-scrollbar' : '::-webkit-scrollbar'} {
+${scrollbarPrefix}::-webkit-scrollbar {
   width: 5px;
   height: 5px;
 }
-${scope === "shell" ? 'html[data-orahako-shell="miuix"] ::-webkit-scrollbar-track' : '::-webkit-scrollbar-track'} {
+${scrollbarPrefix}::-webkit-scrollbar-track {
   background: transparent;
 }
-${scope === "shell" ? 'html[data-orahako-shell="miuix"] ::-webkit-scrollbar-thumb' : '::-webkit-scrollbar-thumb'} {
+${scrollbarPrefix}::-webkit-scrollbar-thumb {
   background-color: color-mix(in srgb, var(--m-color-on-surface) 22%, transparent);
   border-radius: 9999px;
 }
-${scope === "shell" ? 'html[data-orahako-shell="miuix"] ::-webkit-scrollbar-thumb:hover' : '::-webkit-scrollbar-thumb:hover'} {
+${scrollbarPrefix}::-webkit-scrollbar-thumb:hover {
   background-color: color-mix(in srgb, var(--m-color-on-surface) 38%, transparent);
 }
 
@@ -506,7 +514,7 @@ ${scope === "shell" ? 'html[data-orahako-shell="miuix"] ::-webkit-scrollbar-thum
   ]
     .map((slot) => `${p}[data-slot="${slot}"]`)
     .join(",\n  ")
-  const squircleBlock = squircle || scope === "shell"
+  const squircleBlock = squircle || scope !== "theme"
     ? `
 @supports (corner-shape: squircle) {
   ${squircleSelectors} {

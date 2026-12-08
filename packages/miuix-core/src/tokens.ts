@@ -308,7 +308,7 @@ export const MIUIX_ACCENT_PRESETS = [
 ] as const satisfies ReadonlyArray<MiuixAccentPreset>
 
 export type MiuixCardStyle = "solid" | "translucent" | "glass"
-export type MiuixTokenScope = "shell" | "theme"
+export type MiuixTokenScope = "shell" | "theme" | "settings"
 
 export interface MiuixTokenOptions {
   readonly scope?: MiuixTokenScope
@@ -326,13 +326,24 @@ export interface MiuixTokenOptions {
 
 export const MIUIX_DEFAULT_RADIUS_PX = 16
 
+const LIGHT_SELECTORS: Record<MiuixTokenScope, string> = {
+  shell: 'html[data-orahako-shell="miuix"]',
+  settings: "[data-miuix-settings-root]",
+  theme: ":root",
+}
+
+const DARK_SELECTORS: Record<MiuixTokenScope, string> = {
+  shell: 'html[data-orahako-shell="miuix"].dark',
+  settings: '.dark [data-miuix-settings-root]:not([data-dark="false"]), [data-miuix-settings-root][data-dark="true"]',
+  theme: ".dark",
+}
+
 export function shellSelector(scope: MiuixTokenScope, dark = false): string {
-  if (scope === "theme") return dark ? ".dark" : ":root"
-  return dark ? 'html[data-orahako-shell="miuix"].dark' : 'html[data-orahako-shell="miuix"]'
+  return dark ? DARK_SELECTORS[scope] : LIGHT_SELECTORS[scope]
 }
 
 export function shellPrefix(scope: MiuixTokenScope): string {
-  return scope === "shell" ? 'html[data-orahako-shell="miuix"] ' : ""
+  return scope === "theme" ? "" : `${LIGHT_SELECTORS[scope]} `
 }
 
 export function kebabCase(value: string): string {
@@ -532,9 +543,9 @@ ${darkSelector} {
   ${scheduleDeclarations(MIUIX_SCHEDULE_DARK)}
 }
 ${textClasses(prefix)}
-${scope === "shell" ? cardMaterialCss(lightSelector, options) : ""}
+${scope === "shell" || scope === "settings" ? cardMaterialCss(lightSelector, options) : ""}
 ${scope === "shell" ? `html[data-orahako-shell="miuix"] { background-color: var(--m-color-surface); color: var(--m-color-on-surface); }
-html[data-orahako-shell="miuix"] body { background-color: var(--m-color-surface); color: var(--m-color-on-surface); font-family: var(--m-font-family); }` : ""}`
+html[data-orahako-shell="miuix"] body { background-color: var(--m-color-surface); color: var(--m-color-on-surface); font-family: var(--m-font-family); }` : scope === "settings" ? `[data-miuix-settings-root] { color: var(--m-color-on-surface); }` : ""}`
 
   return base
 }
