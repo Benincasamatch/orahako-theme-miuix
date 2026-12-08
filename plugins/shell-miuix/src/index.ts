@@ -82,7 +82,7 @@ function routeKey(location: RouteLocation): string {
 export const miuixShellPlugin = definePlugin({
   manifest: validatePluginManifest(manifestJson),
   inject: ["ui", "slots", "router", "navigation", "i18n", "storage"],
-  optionalInject: ["appearance", "haptics", "packageRuntime", "native", "http", "settings"],
+  optionalInject: ["appearance", "haptics", "packageRuntime", "native", "settings"],
   apply(ctx) {
     const store = miuixShellStore.create(ctx.storage)
     const backgroundMedia = new MiuixBackgroundMedia({

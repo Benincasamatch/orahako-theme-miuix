@@ -29,7 +29,6 @@
     "haptics",
     "packageRuntime",
     "native",
-    "http",
     "settings"
   ]
 }
