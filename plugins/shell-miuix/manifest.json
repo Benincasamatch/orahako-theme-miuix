@@ -1,0 +1,35 @@
+{
+  "id": "community.shell.miuix",
+  "name": "HyperOS (MIUIX)",
+  "version": "1.2.2",
+  "apiVersion": 1,
+  "kind": "shell",
+  "minAppVersion": "0.15.0",
+  "entry": "dist/index.js",
+  "description": "主题与外壳一体的 MIUIX 插件：提供 HyperOS (MIUIX) 外壳与多预设独立主题，支持在默认外壳与 HyperOS 外壳中应用主题色、壁纸莫奈取色、材质、导航与动效。",
+  "author": "Benincasamatch",
+  "categories": [
+    "appearance"
+  ],
+  "formFactors": [
+    "desktop",
+    "mobile"
+  ],
+  "providerIndependent": true,
+  "inject": [
+    "ui",
+    "slots",
+    "router",
+    "navigation",
+    "i18n",
+    "storage"
+  ],
+  "optionalInject": [
+    "appearance",
+    "haptics",
+    "packageRuntime",
+    "native",
+    "http",
+    "settings"
+  ]
+}

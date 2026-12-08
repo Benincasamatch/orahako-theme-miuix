@@ -1,0 +1,36 @@
+{
+  "name": "orahako-theme-miuix",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "node scripts/build-plugins.mjs",
+    "build:shell": "node scripts/build-plugins.mjs community.shell.miuix",
+    "check": "pnpm typecheck && pnpm test && pnpm build"
+  },
+  "dependencies": {
+    "@miuix/core": "workspace:*",
+    "@orahako/sdk": "^0.3.2",
+    "@orahako/ui-primitives": "^0.3.2",
+    "lucide-react": "^1.88.0",
+    "motion": "^15.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sonner": "^2.0.8"
+  },
+  "devDependencies": {
+    "@orahako/cli": "^0.3.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "jsdom": "^31.0.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

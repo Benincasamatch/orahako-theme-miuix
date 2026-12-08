@@ -1,0 +1,9 @@
+packages:
+  - "packages/*"
+  - "plugins/*"
+allowBuilds:
+  esbuild: true
+minimumReleaseAgeExclude:
+  - "@orahako/cli@0.3.2"
+  - "@orahako/sdk@0.3.2"
+  - "@orahako/ui-primitives@0.3.2"
