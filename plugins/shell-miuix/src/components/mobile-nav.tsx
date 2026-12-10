@@ -6,13 +6,14 @@ import type { ShellMobileTab } from "../nav-helpers"
 import type { MiuixMobileNavStyle, MiuixNavLabelMode } from "../store"
 
 export interface MobileNavProps {
+  navLabel: string
   style: MiuixMobileNavStyle
   labelMode: MiuixNavLabelMode
   tabs: readonly ShellMobileTab[]
   onNavigate: (tab: ShellMobileTab) => void
 }
 
-export function MobileNav({ style, labelMode, tabs, onNavigate }: MobileNavProps) {
+export function MobileNav({ navLabel, style, labelMode, tabs, onNavigate }: MobileNavProps) {
   const nav = useRef<HTMLElement | null>(null)
   const layoutGroup = useId()
   const reducedMotion = useReducedMotion()
@@ -70,7 +71,7 @@ export function MobileNav({ style, labelMode, tabs, onNavigate }: MobileNavProps
   return (
     <LayoutGroup id={layoutGroup}>
     {style === "floating" ? <div className="miuix-mobile-nav-scrim" aria-hidden="true" /> : null}
-    <nav ref={nav} className="miuix-mobile-nav" data-style={style} data-labels={labelMode} aria-label="Primary">
+    <nav ref={nav} className="miuix-mobile-nav" data-style={style} data-labels={labelMode} aria-label={navLabel}>
       <div className="miuix-mobile-nav-inner">
         {tabs.map((tab) => {
           const Icon = tab.icon

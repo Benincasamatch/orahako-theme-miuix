@@ -3,7 +3,7 @@ import { defineDictionary } from "@orahako/sdk"
 export const miuixShellDictionary = defineDictionary({
   zh: {
     shell: {
-      name: "HyperOS (MIUIX)",
+      appName: "酸橙盒",
       back: "返回",
       openMenu: "打开侧栏",
       closeMenu: "收起侧栏",
@@ -13,6 +13,9 @@ export const miuixShellDictionary = defineDictionary({
       home: "首页",
       appearance: "外观",
       background: "壁纸与颜色",
+      primaryNav: "主导航",
+      sidebarNav: "侧栏导航",
+      resizeSidebar: "调整侧栏宽度",
     },
     common: {
       save: "保存",
@@ -136,7 +139,6 @@ export const miuixShellDictionary = defineDictionary({
       confirm: "确认切换",
       applied: "已应用",
       cancelPreview: "还原预览",
-      previewAppName: "酸橙盒",
       previewBadge: "今日",
       previewCardTitle: "课程提醒",
       previewCardDescription: "高等数学 · 08:00",
@@ -145,7 +147,7 @@ export const miuixShellDictionary = defineDictionary({
   },
   en: {
     shell: {
-      name: "HyperOS (MIUIX)",
+      appName: "Orahako",
       back: "Back",
       openMenu: "Open sidebar",
       closeMenu: "Collapse sidebar",
@@ -155,6 +157,9 @@ export const miuixShellDictionary = defineDictionary({
       home: "Home",
       appearance: "Appearance",
       background: "Wallpaper & color",
+      primaryNav: "Primary navigation",
+      sidebarNav: "Sidebar navigation",
+      resizeSidebar: "Resize sidebar",
     },
     common: {
       save: "Save",
@@ -278,7 +283,6 @@ export const miuixShellDictionary = defineDictionary({
       confirm: "Confirm switch",
       applied: "Applied",
       cancelPreview: "Reset preview",
-      previewAppName: "Orahako",
       previewBadge: "Today",
       previewCardTitle: "Class Reminder",
       previewCardDescription: "Advanced Mathematics · 08:00",

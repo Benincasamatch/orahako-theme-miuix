@@ -663,20 +663,24 @@ html.dark .miuix-background[data-image="false"][data-glow="true"] {
   padding-inline: 8px;
   padding-block: 4px;
 }
-.miuix-topbar-title {
+.miuix-topbar-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   flex: 1 1 auto;
   min-width: 0;
-  text-align: center;
+  padding-left: 8px;
+}
+.miuix-topbar-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  text-align: left;
   font-size: var(--m-text-label-large-size);
   line-height: var(--m-text-label-large-line-height);
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.miuix-topbar[data-led-by-back="false"] .miuix-topbar-title {
-  text-align: left;
-  padding-left: 8px;
 }
 .miuix-topbar-large {
   height: 44px;
@@ -733,6 +737,9 @@ html.dark .miuix-background[data-image="false"][data-glow="true"] {
   overflow-x: auto;
   scrollbar-width: none;
 }
+.miuix-topbar[data-subtabs="true"] .miuix-topbar-heading {
+  flex: 0 1 auto;
+}
 .miuix-topbar[data-subtabs="true"] .miuix-topbar-title {
   flex: 0 1 auto;
 }
@@ -781,10 +788,20 @@ html.dark .miuix-background[data-image="false"][data-glow="true"] {
   padding: 0 12px 8px;
 }
 .miuix-topbar-activity {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  min-width: 0;
+  max-width: 60%;
+  padding-left: 2px;
+  overflow: hidden;
   pointer-events: none;
+  color: var(--m-color-on-surface-variant);
+}
+.miuix-topbar-activity > * {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
 }
 @keyframes miuix-spin {
   to { transform: rotate(360deg); }

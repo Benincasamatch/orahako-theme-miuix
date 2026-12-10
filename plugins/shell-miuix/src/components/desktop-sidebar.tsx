@@ -10,6 +10,8 @@ import {
 
 export interface DesktopSidebarProps {
   appName: string
+  navLabel: string
+  resizeLabel: string
   mode: MiuixSidebarMode
   style?: MiuixSidebarStyle
   width: number
@@ -21,6 +23,8 @@ export interface DesktopSidebarProps {
 
 export function DesktopSidebar({
   appName,
+  navLabel,
+  resizeLabel,
   mode,
   style = "floating",
   width,
@@ -117,7 +121,7 @@ export function DesktopSidebar({
   }
 
   return (
-    <aside className="miuix-sidebar" data-mode={mode} data-sidebar-style={style} aria-label="Sidebar">
+    <aside className="miuix-sidebar" data-mode={mode} data-sidebar-style={style} aria-label={navLabel}>
       <div className="miuix-sidebar-inner">
         <div className="miuix-sidebar-app">
           <span className="miuix-sidebar-app-icon" aria-hidden="true">
@@ -150,7 +154,7 @@ export function DesktopSidebar({
         <div
           className="miuix-sidebar-resize"
           tabIndex={0}
-          aria-label={appName}
+          aria-label={resizeLabel}
           onKeyDown={(event) => {
             const next = event.key === "ArrowLeft" ? width - 8 : event.key === "ArrowRight" ? width + 8
               : event.key === "Home" ? MIUIX_SIDEBAR_MIN_WIDTH : event.key === "End" ? MIUIX_SIDEBAR_MAX_WIDTH : undefined

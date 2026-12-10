@@ -155,7 +155,7 @@ export const miuixShellPlugin = definePlugin({
         navigate: (pluginId, pageId, params) => ctx.router.replace({ pluginId, pageId, params }),
       })
       const pageTitle = resolvePageTitle(activePage, locale, ctx.i18n)
-      const fallbackTitle = location.route === "settings" ? titleForLocale(locale, "shell.settings") : titleForLocale(locale, "shell.name")
+      const fallbackTitle = location.route === "settings" ? titleForLocale(locale, "shell.settings") : titleForLocale(locale, "shell.appName")
       return {
         activePage,
         title: pageTitle ?? fallbackTitle,
@@ -417,8 +417,7 @@ export const miuixShellPlugin = definePlugin({
 
 export default miuixShellPlugin
 
-function titleForLocale(locale: PluginLocale, key: "shell.settings" | "shell.name"): string {
-  const zh = locale.toLowerCase().startsWith("zh")
-  if (key === "shell.settings") return zh ? "设置" : "Settings"
-  return zh ? "HyperOS (MIUIX) 界面" : "HyperOS (MIUIX)"
+function titleForLocale(locale: PluginLocale, key: "shell.settings" | "shell.appName"): string {
+  const table = locale.toLowerCase().startsWith("zh") ? miuixShellDictionary.zh : miuixShellDictionary.en
+  return key === "shell.settings" ? table.shell.settings : table.shell.appName
 }

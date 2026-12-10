@@ -276,6 +276,7 @@ export const miuixShellStore = defineStore({
     resetToDefaults(ctx) {
       ctx.set((prev) => ({
         ...MIUIX_INITIAL_STATE,
+        hasAppliedInitialTheme: prev.hasAppliedInitialTheme,
         backgroundImage: prev.backgroundImage,
         backgroundPalette: prev.backgroundPalette,
         backgroundSeedIndex: prev.backgroundSeedIndex,

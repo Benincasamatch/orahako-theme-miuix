@@ -167,6 +167,9 @@ describe("miuix shell store", () => {
     })
     instance.actions.resetToDefaults()
     expect(instance.source.getSnapshot()).toEqual(MIUIX_INITIAL_STATE)
+    instance.actions.setHasAppliedInitialTheme(true)
+    instance.actions.resetToDefaults()
+    expect(instance.source.getSnapshot()).toEqual({ ...MIUIX_INITIAL_STATE, hasAppliedInitialTheme: true })
     instance.dispose()
   })
 })
@@ -478,13 +481,13 @@ describe("miuix shell rendering", () => {
   it("exposes all three mobile navigation label modes", () => {
     const tabs = [nav("首页", "index", true), nav("设置", "settings")]
     for (const mode of ["always", "selected", "icon-only"] as const) {
-      const view = render(<MobileNav style="floating" labelMode={mode} tabs={tabs} onNavigate={() => {}} />)
+      const view = render(<MobileNav navLabel="Primary navigation" style="floating" labelMode={mode} tabs={tabs} onNavigate={() => {}} />)
       expect(view.container.querySelector(".miuix-mobile-nav")?.getAttribute("data-labels")).toBe(mode)
       expect(view.container.querySelector(".miuix-mobile-nav")?.getAttribute("data-style")).toBe("floating")
       expect(view.container.querySelectorAll(".miuix-mobile-tab-label")).toHaveLength(2)
       view.unmount()
     }
-    const classic = render(<MobileNav style="classic" labelMode="always" tabs={tabs} onNavigate={() => {}} />)
+    const classic = render(<MobileNav navLabel="Primary navigation" style="classic" labelMode="always" tabs={tabs} onNavigate={() => {}} />)
     expect(classic.container.querySelector(".miuix-mobile-nav")?.getAttribute("data-style")).toBe("classic")
     classic.unmount()
   })
@@ -513,12 +516,12 @@ describe("miuix shell rendering", () => {
       return { height: this.classList.contains("miuix-mobile-nav") ? 60 : 0 } as DOMRect
     })
     const tabs = [nav("首页", "index", true)]
-    const view = render(<MobileNav style="floating" labelMode="always" tabs={tabs} onNavigate={() => {}} />)
+    const view = render(<MobileNav navLabel="Primary navigation" style="floating" labelMode="always" tabs={tabs} onNavigate={() => {}} />)
     const navElement = view.container.querySelector<HTMLElement>("nav")!
     navElement.style.bottom = "30px"
     fireEvent.resize(window)
     expect(document.documentElement.style.getPropertyValue("--mobile-bottom-nav-height")).toBe("90px")
-    view.rerender(<MobileNav style="classic" labelMode="icon-only" tabs={tabs} onNavigate={() => {}} />)
+    view.rerender(<MobileNav navLabel="Primary navigation" style="classic" labelMode="icon-only" tabs={tabs} onNavigate={() => {}} />)
     navElement.style.bottom = "0px"
     fireEvent.resize(window)
     expect(document.documentElement.style.getPropertyValue("--mobile-bottom-nav-height")).toBe("60px")
@@ -707,8 +710,8 @@ describe("shell interaction edge cases", () => {
   it("cancels sidebar drag listeners on unmount and starts from the latest width", () => {
     const onResize = vi.fn()
     const props = { appName: "MIUIX", mode: "expanded" as const, width: 268, groups: [], footer: null, onNavigate: () => {}, onResize }
-    const view = render(<DesktopSidebar {...props} />)
-    view.rerender(<DesktopSidebar {...props} width={320} />)
+    const view = render(<DesktopSidebar navLabel="Sidebar navigation" resizeLabel="Resize sidebar" {...props} />)
+    view.rerender(<DesktopSidebar navLabel="Sidebar navigation" resizeLabel="Resize sidebar" {...props} width={320} />)
     fireEvent(view.getByRole("separator"), new MouseEvent("pointerdown", { bubbles: true, button: 0, clientX: 320 }))
     fireEvent(window, new MouseEvent("pointerup"))
     expect(onResize).toHaveBeenLastCalledWith(320)
@@ -722,7 +725,7 @@ describe("shell interaction edge cases", () => {
 
   it("resizes the desktop sidebar using the keyboard", () => {
     const onResize = vi.fn()
-    const view = render(<DesktopSidebar appName="MIUIX" mode="expanded" width={268} groups={[]}
+    const view = render(<DesktopSidebar navLabel="Sidebar navigation" resizeLabel="Resize sidebar" appName="MIUIX" mode="expanded" width={268} groups={[]}
       footer={null} onNavigate={() => {}} onResize={onResize} />)
     fireEvent.keyDown(view.getByRole("separator"), { key: "ArrowRight" })
     expect(onResize).toHaveBeenLastCalledWith(276)
@@ -852,6 +855,8 @@ describe("shell interaction edge cases", () => {
     ]
     const view = render(
       <DesktopSidebar
+        navLabel="Sidebar navigation"
+        resizeLabel="Resize sidebar"
         appName="酸橙盒"
         mode="expanded"
         width={268}

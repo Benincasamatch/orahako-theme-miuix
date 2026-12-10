@@ -99,10 +99,14 @@ export function TopAppBar({
         {showBack ? <button type="button" className="miuix-icon-button" aria-label={backLabel} onClick={onBack}>
           <ArrowLeft size={22} strokeWidth={2} />
         </button> : null}
-        <motion.div className="miuix-topbar-title" style={{
-          opacity: collapsing ? (reducedMotion ? smallOpacity : springOpacity) : 1,
+        <motion.div className="miuix-topbar-heading" style={{
           y: collapsing ? (reducedMotion ? smallY : springY) : 0,
-        }}>{title}</motion.div>
+        }}>
+          <motion.span className="miuix-topbar-title" style={{
+            opacity: collapsing ? (reducedMotion ? smallOpacity : springOpacity) : 1,
+          }}>{title}</motion.span>
+          <div className="miuix-topbar-activity">{activity}</div>
+        </motion.div>
         {subTabs.length > 0 ? (
           <nav className="miuix-topbar-tabs" aria-label={title}>
             {subTabs.map((tab) => {
@@ -147,7 +151,6 @@ export function TopAppBar({
         <motion.div className="miuix-topbar-large-title" style={{ opacity: largeOpacity, y: largeY }}>{title}</motion.div>
       </motion.div> : null}
       {headerBelow ? <div className="miuix-topbar-below">{headerBelow}</div> : null}
-      <div className="miuix-topbar-activity">{activity}</div>
     </header>
   )
 }

@@ -291,7 +291,7 @@ export function MiuixThemePickerView({
           style={stageStyle}
         >
           <div className="miuix-theme-stage-top">
-            <strong className="miuix-theme-stage-app">{t("themePicker.previewAppName")}</strong>
+            <strong className="miuix-theme-stage-app">{t("shell.appName")}</strong>
             <span className="miuix-theme-stage-badge">{t("themePicker.previewBadge")}</span>
           </div>
           <div className="miuix-theme-stage-card">

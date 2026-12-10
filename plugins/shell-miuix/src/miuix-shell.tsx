@@ -279,7 +279,9 @@ export function MiuixShell(props: MiuixShellProps) {
         ambientGlow={state.ambientGlow}
       />
       {!hideChrome && <DesktopSidebar
-        appName={t("shell.name")}
+        appName={t("shell.appName")}
+        navLabel={t("shell.sidebarNav")}
+        resizeLabel={t("shell.resizeSidebar")}
         mode={state.desktopSidebarMode}
         style={state.sidebarStyle}
         width={state.sidebarWidth}
@@ -343,6 +345,7 @@ export function MiuixShell(props: MiuixShellProps) {
         </div>
       </main>
       {!chrome.fullscreen && <MobileNav
+        navLabel={t("shell.primaryNav")}
         style={state.mobileNavStyle}
         labelMode={state.mobileNavLabelMode}
         tabs={chrome.tabs}
