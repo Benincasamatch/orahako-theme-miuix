@@ -1,11 +1,17 @@
 import { useCallback, useEffect, useRef } from "react"
 
 import type { ShellSidebarGroup, ShellSidebarItem } from "../nav-helpers"
-import { MIUIX_SIDEBAR_MAX_WIDTH, MIUIX_SIDEBAR_MIN_WIDTH, type MiuixSidebarMode } from "../store"
+import {
+  MIUIX_SIDEBAR_MAX_WIDTH,
+  MIUIX_SIDEBAR_MIN_WIDTH,
+  type MiuixSidebarMode,
+  type MiuixSidebarStyle,
+} from "../store"
 
 export interface DesktopSidebarProps {
   appName: string
   mode: MiuixSidebarMode
+  style?: MiuixSidebarStyle
   width: number
   groups: readonly ShellSidebarGroup[]
   footer: React.ReactNode
@@ -16,6 +22,7 @@ export interface DesktopSidebarProps {
 export function DesktopSidebar({
   appName,
   mode,
+  style = "floating",
   width,
   groups,
   footer,
@@ -110,10 +117,17 @@ export function DesktopSidebar({
   }
 
   return (
-    <aside className="miuix-sidebar" data-mode={mode} aria-label="Sidebar">
+    <aside className="miuix-sidebar" data-mode={mode} data-sidebar-style={style} aria-label="Sidebar">
       <div className="miuix-sidebar-inner">
         <div className="miuix-sidebar-app">
-          <span className="miuix-sidebar-app-icon" aria-hidden="true" />
+          <span className="miuix-sidebar-app-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round">
+              <path d="M12 3.5a8.5 8.5 0 0 1 7.36 4.25" />
+              <path d="M19.36 16.25A8.5 8.5 0 0 1 7.75 19.36" opacity="0.82" />
+              <path d="M4.64 16.25A8.5 8.5 0 0 1 8.5 4.24" opacity="0.62" />
+              <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none" />
+            </svg>
+          </span>
           <span>{appName}</span>
         </div>
         <div className="miuix-sidebar-content">

@@ -4,11 +4,15 @@ import {
   normalizeDynamicColorSeed,
   parseHexToDynamicColorSeed,
   type DynamicColorSeed,
+  type MiuixSliderStyle,
 } from "@miuix/core"
+
+export type { MiuixSliderStyle }
 
 export type MiuixMobileNavStyle = "floating" | "classic"
 export type MiuixNavLabelMode = "always" | "selected" | "icon-only"
 export type MiuixSidebarMode = "expanded" | "rail"
+export type MiuixSidebarStyle = "floating" | "docked"
 export type MiuixPressFeedback = "sink" | "none"
 export type MiuixPageTransition = "folme" | "fade" | "none"
 export type MiuixSurfaceTintMode = "pure" | "tinted"
@@ -19,13 +23,20 @@ export type MiuixCardStyle = "solid" | "translucent" | "glass"
 export const MIUIX_SIDEBAR_MIN_WIDTH = 216
 export const MIUIX_SIDEBAR_MAX_WIDTH = 360
 export const MIUIX_SIDEBAR_DEFAULT_WIDTH = 268
+export const MIUIX_RADIUS_MIN_PX = 10
+export const MIUIX_RADIUS_MAX_PX = 24
+export const MIUIX_RADIUS_DEFAULT_PX = 16
 
 export interface MiuixShellState {
   readonly mobileNavStyle: MiuixMobileNavStyle
   readonly mobileNavLabelMode: MiuixNavLabelMode
   readonly largeTitleEnabled: boolean
   readonly desktopSidebarMode: MiuixSidebarMode
+  readonly sidebarStyle: MiuixSidebarStyle
   readonly sidebarWidth: number
+  readonly radiusBasePx: number
+  readonly ambientGlow: boolean
+  readonly sliderStyle: MiuixSliderStyle
   readonly squircleEnabled: boolean
   readonly blurEnabled: boolean
   readonly pressFeedback: MiuixPressFeedback
@@ -50,7 +61,11 @@ export const MIUIX_INITIAL_STATE: MiuixShellState = {
   mobileNavLabelMode: "always",
   largeTitleEnabled: true,
   desktopSidebarMode: "expanded",
+  sidebarStyle: "floating",
   sidebarWidth: MIUIX_SIDEBAR_DEFAULT_WIDTH,
+  radiusBasePx: MIUIX_RADIUS_DEFAULT_PX,
+  ambientGlow: true,
+  sliderStyle: "capsule",
   squircleEnabled: true,
   blurEnabled: true,
   pressFeedback: "sink",
@@ -91,6 +106,8 @@ function migratePreferences(value: unknown, version = 1): MiuixShellState {
     mobileNavStyle: ["floating", "classic"],
     mobileNavLabelMode: ["always", "selected", "icon-only"],
     desktopSidebarMode: ["expanded", "rail"],
+    sidebarStyle: ["floating", "docked"],
+    sliderStyle: ["capsule", "line"],
     pressFeedback: ["sink", "none"],
     pageTransition: ["folme", "fade", "none"],
     surfaceTintMode: ["pure", "tinted"],
@@ -104,11 +121,12 @@ function migratePreferences(value: unknown, version = 1): MiuixShellState {
       Object.assign(state, { [key]: candidate })
     }
   }
-  for (const key of ["largeTitleEnabled", "squircleEnabled", "blurEnabled", "hasAppliedInitialTheme"] as const) {
+  for (const key of ["largeTitleEnabled", "ambientGlow", "squircleEnabled", "blurEnabled", "hasAppliedInitialTheme"] as const) {
     if (typeof persisted[key] === "boolean") state[key] = persisted[key]
   }
   for (const [key, min, max] of [
     ["sidebarWidth", MIUIX_SIDEBAR_MIN_WIDTH, MIUIX_SIDEBAR_MAX_WIDTH],
+    ["radiusBasePx", MIUIX_RADIUS_MIN_PX, MIUIX_RADIUS_MAX_PX],
     ["backgroundOverlayOpacity", 0, 100],
     ["backgroundBlurAmount", 0, 50],
     ["cardOpacity", 50, 100],
@@ -156,12 +174,28 @@ export const miuixShellStore = defineStore({
     setDesktopSidebarMode(ctx, mode: MiuixSidebarMode) {
       ctx.set((prev) => ({ ...prev, desktopSidebarMode: mode }))
     },
+    setSidebarStyle(ctx, style: MiuixSidebarStyle) {
+      ctx.set((prev) => ({ ...prev, sidebarStyle: style }))
+    },
     setSidebarWidth(ctx, width: number) {
       if (!Number.isFinite(width)) return
       ctx.set((prev) => ({
         ...prev,
         sidebarWidth: Math.round(clamp(width, MIUIX_SIDEBAR_MIN_WIDTH, MIUIX_SIDEBAR_MAX_WIDTH)),
       }))
+    },
+    setRadiusBasePx(ctx, radius: number) {
+      if (!Number.isFinite(radius)) return
+      ctx.set((prev) => ({
+        ...prev,
+        radiusBasePx: Math.round(clamp(radius, MIUIX_RADIUS_MIN_PX, MIUIX_RADIUS_MAX_PX)),
+      }))
+    },
+    setAmbientGlow(ctx, enabled: boolean) {
+      ctx.set((prev) => ({ ...prev, ambientGlow: enabled }))
+    },
+    setSliderStyle(ctx, style: MiuixSliderStyle) {
+      ctx.set((prev) => ({ ...prev, sliderStyle: style }))
     },
     setSquircleEnabled(ctx, enabled: boolean) {
       ctx.set((prev) => ({ ...prev, squircleEnabled: enabled }))
@@ -255,7 +289,11 @@ export interface MiuixShellStoreActions {
   setMobileNavLabelMode(mode: MiuixNavLabelMode): void
   setLargeTitleEnabled(enabled: boolean): void
   setDesktopSidebarMode(mode: MiuixSidebarMode): void
+  setSidebarStyle(style: MiuixSidebarStyle): void
   setSidebarWidth(width: number): void
+  setRadiusBasePx(radius: number): void
+  setAmbientGlow(enabled: boolean): void
+  setSliderStyle(style: MiuixSliderStyle): void
   setSquircleEnabled(enabled: boolean): void
   setBlurEnabled(enabled: boolean): void
   setPressFeedback(feedback: MiuixPressFeedback): void

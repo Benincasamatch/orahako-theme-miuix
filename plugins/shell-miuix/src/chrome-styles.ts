@@ -443,6 +443,39 @@ export const MIUIX_SETTINGS_CSS = `
 .miuix-slider[data-disabled="true"] .miuix-slider-input {
   cursor: not-allowed;
 }
+.miuix-slider[data-variant="line"] {
+  height: 22px;
+}
+.miuix-slider[data-variant="line"] .miuix-slider-track {
+  height: 4px;
+  border: 0;
+  overflow: visible;
+  background-color: var(--m-color-surface-container-highest);
+}
+.miuix-slider[data-variant="line"] .miuix-slider-fill {
+  width: calc(var(--miuix-slider-ratio, 0.5) * 100%);
+  border-radius: 9999px;
+}
+.miuix-slider[data-variant="line"] .miuix-slider-dot {
+  right: 0;
+  width: 12px;
+  height: 12px;
+  background-color: #ffffff;
+  box-shadow: inset 0 0 0 2px var(--m-color-primary), 0 1px 4px rgba(15, 23, 42, 0.22);
+  transform: translate(50%, -50%);
+}
+.miuix-slider[data-variant="line"]:not([data-disabled="true"]):hover .miuix-slider-dot {
+  transform: translate(50%, -50%) scale(1.16);
+}
+.miuix-slider[data-variant="line"]:not([data-disabled="true"]):active .miuix-slider-dot {
+  transform: translate(50%, -50%) scale(1.24);
+}
+.miuix-slider[data-variant="line"][data-disabled="true"] .miuix-slider-fill {
+  background-color: color-mix(in srgb, var(--m-color-primary) 55%, var(--m-color-surface-container-highest));
+}
+.miuix-slider[data-variant="line"][data-disabled="true"] .miuix-slider-dot {
+  display: none;
+}
 .miuix-slider-block {
   padding: 12px 16px 16px;
 }
@@ -558,6 +591,32 @@ html[data-orahako-shell="miuix"] body {
   background-color: var(--m-color-surface);
   pointer-events: none;
 }
+.miuix-background[data-image="false"][data-glow="true"] {
+  background-image:
+    radial-gradient(
+      1100px 580px at 10% -12%,
+      color-mix(in oklch, var(--m-color-primary) 16%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      880px 500px at 95% 2%,
+      color-mix(in oklch, var(--m-color-primary) 11%, transparent),
+      transparent 58%
+    );
+}
+html.dark .miuix-background[data-image="false"][data-glow="true"] {
+  background-image:
+    radial-gradient(
+      1100px 580px at 10% -12%,
+      color-mix(in oklch, var(--m-color-primary) 22%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      880px 500px at 95% 2%,
+      color-mix(in oklch, var(--m-color-primary) 15%, transparent),
+      transparent 58%
+    );
+}
 .miuix-background[data-image="true"] {
   height: 100lvh;
 }
@@ -581,15 +640,15 @@ html[data-orahako-shell="miuix"] body {
   top: 0;
   z-index: 40;
   padding-top: var(--miuix-safe-top);
-  background-color: color-mix(in oklch, var(--m-color-surface) 88%, transparent);
-  backdrop-filter: blur(20px) saturate(1.4);
-  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  background-color: color-mix(in oklch, var(--m-color-surface) 82%, transparent);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
   border-bottom: 1px solid transparent;
-  transition: background-color 240ms var(--m-ease-decelerate), border-color 240ms var(--m-ease-decelerate);
+  transition: background-color 220ms var(--m-ease-decelerate), border-color 220ms var(--m-ease-decelerate);
 }
 .miuix-topbar[data-scrolled="true"] {
-  background-color: color-mix(in oklch, var(--m-color-surface) 94%, transparent);
-  border-bottom-color: color-mix(in oklch, var(--m-color-divider-line) 80%, transparent);
+  background-color: color-mix(in oklch, var(--m-color-surface) 92%, transparent);
+  border-bottom-color: color-mix(in oklch, var(--m-color-divider-line) 75%, transparent);
 }
 .miuix-topbar[data-variant="large"],
 .miuix-topbar[data-variant="compact"] {
@@ -758,14 +817,14 @@ html[data-miuix-large-title="true"] .miuix-page-outlet { padding-top: 8px; }
 }
 .miuix-banners:empty { display: none; }
 .miuix-page-outlet[data-transition="folme"] {
-  animation: miuix-page-enter 460ms cubic-bezier(0.2, 0, 0, 1);
+  animation: miuix-page-enter var(--m-duration-slow, 340ms) var(--m-ease-enter, cubic-bezier(0.22, 0.61, 0.36, 1));
 }
 .miuix-page-outlet[data-transition="fade"] {
-  animation: miuix-page-fade 260ms var(--m-ease-decelerate);
+  animation: miuix-page-fade var(--m-duration-base, 220ms) var(--m-ease-decelerate);
 }
 @keyframes miuix-page-enter {
-  from { opacity: 0; transform: translateY(14px) scale(0.995); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.996); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes miuix-page-fade {
   from { opacity: 0; }
@@ -785,11 +844,24 @@ html[data-miuix-large-title="true"] .miuix-page-outlet { padding-top: 8px; }
     display: flex;
     width: var(--miuix-sidebar-width);
     padding: 12px 10px 16px;
-    background-color: color-mix(in oklch, var(--m-color-surface-container-low) 78%, transparent);
-    backdrop-filter: blur(24px) saturate(1.3);
-    -webkit-backdrop-filter: blur(24px) saturate(1.3);
-    border-right: 1px solid color-mix(in oklch, var(--m-color-divider-line) 75%, transparent);
-    transition: width 240ms var(--m-ease-decelerate);
+    background-color: color-mix(in oklch, var(--m-color-surface-container-low) 80%, transparent);
+    backdrop-filter: blur(16px) saturate(1.45);
+    -webkit-backdrop-filter: blur(16px) saturate(1.45);
+    border-right: 1px solid color-mix(in oklch, var(--m-color-divider-line) 70%, transparent);
+    transition: width 240ms var(--m-ease-decelerate), border-radius 240ms var(--m-ease-decelerate), box-shadow 240ms var(--m-ease-decelerate);
+  }
+  .miuix-shell-root[data-sidebar-style="floating"] .miuix-sidebar {
+    top: 12px;
+    bottom: 12px;
+    left: 12px;
+    border-radius: calc(var(--m-radius-base, 16px) + 6px);
+    border: 1px solid color-mix(in oklch, var(--m-color-outline-variant) 60%, transparent);
+    background-color: color-mix(in oklch, var(--m-color-surface-container) 82%, transparent);
+    box-shadow: var(--m-shadow-floating);
+  }
+  html.dark .miuix-shell-root[data-sidebar-style="floating"] .miuix-sidebar {
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: var(--m-shadow-floating), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   }
   .miuix-shell-root[data-sidebar="rail"] .miuix-sidebar {
     width: 76px;
@@ -799,11 +871,17 @@ html[data-miuix-large-title="true"] .miuix-page-outlet { padding-top: 8px; }
     padding-bottom: 32px;
     transition: padding-left 240ms var(--m-ease-decelerate);
   }
+  .miuix-shell-root[data-sidebar-style="floating"] .miuix-main {
+    padding-left: calc(var(--miuix-sidebar-width) + 12px);
+  }
   .miuix-page-outlet,
   html[data-miuix-large-title="true"] .miuix-page-outlet { padding: 32px; }
   .miuix-banners { margin: 24px 32px 0; }
   .miuix-shell-root[data-sidebar="rail"] .miuix-main {
     padding-left: 76px;
+  }
+  .miuix-shell-root[data-sidebar="rail"][data-sidebar-style="floating"] .miuix-main {
+    padding-left: 88px;
   }
   .miuix-mobile-nav {
     display: none;
@@ -829,10 +907,15 @@ html[data-miuix-large-title="true"] .miuix-page-outlet { padding-top: 8px; }
   overflow: hidden;
 }
 .miuix-sidebar-app-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
-  background: linear-gradient(140deg, var(--m-color-primary), color-mix(in oklch, var(--m-color-primary) 55%, #ffffff));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--m-primary-gradient, linear-gradient(140deg, var(--m-color-primary), color-mix(in oklch, var(--m-color-primary) 55%, #ffffff)));
+  color: var(--m-color-on-primary, #ffffff);
+  box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--m-color-primary) 65%, transparent);
   flex: none;
 }
 .miuix-sidebar-content {
@@ -975,8 +1058,8 @@ html[data-miuix-nav="1"] [data-shell-bottom-nav] {
   justify-content: center;
   padding: 8px 12px calc(8px + var(--miuix-safe-bottom));
   background-color: color-mix(in oklch, var(--m-color-surface-container-low) 84%, transparent);
-  backdrop-filter: blur(24px) saturate(1.6);
-  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(16px) saturate(1.5);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
   border-top: 1px solid color-mix(in oklch, var(--m-color-divider-line) 75%, transparent);
   transition: background-color 200ms var(--m-ease-decelerate);
 }
@@ -987,11 +1070,11 @@ html[data-miuix-nav="1"] [data-shell-bottom-nav] {
   margin-inline: auto;
   padding: 6px;
   background-color: color-mix(in oklch, var(--m-color-surface-container) 78%, transparent);
-  backdrop-filter: blur(28px) saturate(1.75);
-  -webkit-backdrop-filter: blur(28px) saturate(1.75);
+  backdrop-filter: blur(18px) saturate(1.7);
+  -webkit-backdrop-filter: blur(18px) saturate(1.7);
   border: 1px solid color-mix(in oklch, var(--m-color-outline-variant) 75%, transparent);
   border-radius: 9999px;
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12), 0 2px 8px rgba(15, 23, 42, 0.05);
+  box-shadow: var(--m-shadow-floating);
 }
 html.dark .miuix-mobile-nav[data-style="floating"] {
   background-color: color-mix(in oklch, var(--m-color-surface-container) 76%, transparent);
@@ -1233,10 +1316,16 @@ ${MIUIX_CONTROLS_CSS}
   .miuix-topbar {
     left: var(--miuix-sidebar-width);
     right: 0;
-    transition: left 240ms var(--m-ease-decelerate), background-color 240ms var(--m-ease-decelerate);
+    transition: left 240ms var(--m-ease-decelerate), background-color 220ms var(--m-ease-decelerate);
+  }
+  .miuix-shell-root[data-sidebar-style="floating"] .miuix-topbar {
+    left: calc(var(--miuix-sidebar-width) + 12px);
   }
   .miuix-shell-root[data-sidebar="rail"] .miuix-topbar {
     left: 76px;
+  }
+  .miuix-shell-root[data-sidebar="rail"][data-sidebar-style="floating"] .miuix-topbar {
+    left: 88px;
   }
   .miuix-topbar-large {
     display: none;
@@ -1256,6 +1345,12 @@ html[data-orahako-shell="miuix"] .miuix-shell-root[data-hide-chrome="true"] .miu
 .miuix-shell-root[data-blur="false"] .miuix-sidebar,
 .miuix-shell-root[data-blur="false"] .miuix-mobile-nav,
 .miuix-shell-root[data-blur="false"] .miuix-background-overlay {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.miuix-shell-root[data-scrolling="true"] .miuix-topbar,
+.miuix-shell-root[data-scrolling="true"] .miuix-sidebar,
+.miuix-shell-root[data-scrolling="true"] .miuix-mobile-nav {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }

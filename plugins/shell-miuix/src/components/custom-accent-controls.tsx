@@ -112,6 +112,7 @@ export function CustomAccentControls({ value, onChange, labels }: CustomAccentCo
         </div>
         <MiuixSlider
           ariaLabel={labels.hue}
+          variant="line"
           min={0}
           max={359}
           value={Math.round(oklch.h)}
@@ -125,6 +126,7 @@ export function CustomAccentControls({ value, onChange, labels }: CustomAccentCo
         </div>
         <MiuixSlider
           ariaLabel={labels.chroma}
+          variant="line"
           min={0}
           max={MAX_CHROMA}
           step={0.001}

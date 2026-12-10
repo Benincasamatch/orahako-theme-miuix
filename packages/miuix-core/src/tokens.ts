@@ -524,14 +524,18 @@ export function buildMiuixTokensCss(options: MiuixTokenOptions = {}): string {
   ${scheduleDeclarations(MIUIX_SCHEDULE_LIGHT)}
   --m-font-family: "MiSans", "MiSans VF", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   --m-font-mono: "MiSans Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --m-primary-gradient: linear-gradient(135deg, color-mix(in oklch, var(--m-color-primary) 92%, #ffffff), color-mix(in oklch, var(--m-color-primary) 88%, #000000));
   --m-shadow-card: none;
-  --m-shadow-window: 0 8px 24px rgba(0, 0, 0, 0.12), 0 32px 80px rgba(0, 0, 0, 0.16);
+  --m-shadow-floating: 0 2px 6px rgba(15, 23, 42, 0.05), 0 16px 40px -18px rgba(15, 23, 42, 0.18);
+  --m-shadow-window: 0 2px 8px rgba(15, 23, 42, 0.06), 0 24px 60px -20px rgba(15, 23, 42, 0.22);
   --m-ease-accelerate: cubic-bezier(0.4, 0, 1, 1);
   --m-ease-decelerate: cubic-bezier(0, 0, 0.2, 1);
   --m-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
-  --m-duration-fast: 150ms;
-  --m-duration-base: 250ms;
-  --m-duration-slow: 400ms;
+  --m-ease-enter: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --m-ease-spring: cubic-bezier(0.34, 1.28, 0.64, 1);
+  --m-duration-fast: 140ms;
+  --m-duration-base: 220ms;
+  --m-duration-slow: 340ms;
   --m-radius-base: ${radius}px;
   ${textDeclarations()}
   font-family: var(--m-font-family);
@@ -541,11 +545,15 @@ ${darkSelector} {
   ${colorDeclarations(dark, options)}
   ${hostDeclarations(dark, options)}
   ${scheduleDeclarations(MIUIX_SCHEDULE_DARK)}
+  --m-shadow-floating: 0 2px 8px rgba(0, 0, 0, 0.4), 0 20px 48px -18px rgba(0, 0, 0, 0.72);
+  --m-shadow-window: 0 4px 12px rgba(0, 0, 0, 0.45), 0 28px 68px -20px rgba(0, 0, 0, 0.82);
 }
 ${textClasses(prefix)}
 ${scope === "shell" || scope === "settings" ? cardMaterialCss(lightSelector, options) : ""}
 ${scope === "shell" ? `html[data-orahako-shell="miuix"] { background-color: var(--m-color-surface); color: var(--m-color-on-surface); }
-html[data-orahako-shell="miuix"] body { background-color: var(--m-color-surface); color: var(--m-color-on-surface); font-family: var(--m-font-family); }` : scope === "settings" ? `[data-miuix-settings-root] { color: var(--m-color-on-surface); }` : ""}`
+html[data-orahako-shell="miuix"] body { background-color: var(--m-color-surface); color: var(--m-color-on-surface); font-family: var(--m-font-family); font-feature-settings: "tnum" 1, "ss01" 1; font-synthesis: none; -webkit-font-smoothing: antialiased; }
+html[data-orahako-shell="miuix"] ::selection { background-color: color-mix(in srgb, var(--m-color-primary) 24%, transparent); }` : scope === "settings" ? `[data-miuix-settings-root] { color: var(--m-color-on-surface); font-feature-settings: "tnum" 1, "ss01" 1; }
+[data-miuix-settings-root] ::selection { background-color: color-mix(in srgb, var(--m-color-primary) 24%, transparent); }` : `::selection { background-color: color-mix(in srgb, var(--m-color-primary) 24%, transparent); }`}`
 
   return base
 }

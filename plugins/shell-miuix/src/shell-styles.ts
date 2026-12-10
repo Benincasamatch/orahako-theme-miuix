@@ -31,6 +31,7 @@ export function buildMiuixScopedStyles(
       preserveHostPrimary || (state.accentMode === "preset" && state.presetAccentHex === "#3482ff")
         ? undefined
         : accentSeed,
+    radiusBasePx: state.radiusBasePx,
     cardStyle: state.cardStyle,
     cardOpacity: state.cardOpacity,
     blurEnabled: state.blurEnabled,
@@ -39,9 +40,11 @@ export function buildMiuixScopedStyles(
   })
   const skinCss = buildMiuixPrimitivesSkinCss({
     scope,
+    radiusBasePx: state.radiusBasePx,
     squircleEnabled: state.squircleEnabled,
     blurEnabled: state.blurEnabled,
     pressFeedback: state.pressFeedback,
+    sliderStyle: state.sliderStyle,
   })
   return { tokensCss, skinCss }
 }

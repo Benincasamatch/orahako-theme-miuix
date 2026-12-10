@@ -276,10 +276,22 @@ describe("MIUIX settings", () => {
     const view = render(<form onSubmit={submit as never}><MiuixSettingsPage {...props} /></form>)
     fireEvent.change(view.getByRole("slider", { name: "appearance.sidebarWidth" }), { target: { value: "320" } })
     expect(instance.source.getSnapshot().sidebarWidth).toBe(320)
+    fireEvent.click(view.getByRole("radio", { name: "appearance.sidebarDocked" }))
+    expect(instance.source.getSnapshot().sidebarStyle).toBe("docked")
+    fireEvent.change(view.getByRole("slider", { name: "appearance.cornerRadius" }), { target: { value: "22" } })
+    expect(instance.source.getSnapshot().radiusBasePx).toBe(22)
+    fireEvent.click(view.getByRole("radio", { name: "appearance.sliderLine" }))
+    expect(instance.source.getSnapshot().sliderStyle).toBe("line")
+    fireEvent.click(view.getByRole("switch", { name: "appearance.ambientGlow" }))
+    expect(instance.source.getSnapshot().ambientGlow).toBe(false)
     fireEvent.click(view.getByRole("switch", { name: "appearance.blur" }))
     expect(instance.source.getSnapshot().blurEnabled).toBe(false)
     fireEvent.click(view.getByRole("button", { name: "common.reset" }))
     expect(instance.source.getSnapshot().sidebarWidth).toBe(268)
+    expect(instance.source.getSnapshot().sidebarStyle).toBe("floating")
+    expect(instance.source.getSnapshot().radiusBasePx).toBe(16)
+    expect(instance.source.getSnapshot().sliderStyle).toBe("capsule")
+    expect(instance.source.getSnapshot().ambientGlow).toBe(true)
     expect(submit).not.toHaveBeenCalled()
   })
 
@@ -334,6 +346,8 @@ describe("MIUIX settings", () => {
     const view = render(<MiuixSettingsPage {...props} />)
     const hueSlider = () => view.getByRole("slider", { name: "background.customHue" }) as HTMLInputElement
     const chromaSlider = () => view.getByRole("slider", { name: "background.customChroma" }) as HTMLInputElement
+    expect(hueSlider().closest(".miuix-slider")?.getAttribute("data-variant")).toBe("line")
+    expect(chromaSlider().closest(".miuix-slider")?.getAttribute("data-variant")).toBe("line")
 
     const initialChroma = chromaSlider().value
     for (const hue of ["30", "140", "195", "310"]) {

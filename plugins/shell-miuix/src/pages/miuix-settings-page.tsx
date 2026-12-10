@@ -125,6 +125,8 @@ export function MiuixSettingsPage({
     surfaceTintMode,
     backgroundPalette: palette,
     backgroundSeedIndex: seedIndex,
+    radiusBasePx,
+    sliderStyle,
     squircleEnabled,
     pressFeedback,
   } = state
@@ -139,6 +141,8 @@ export function MiuixSettingsPage({
       seedIndex,
       backgroundStyle,
       url,
+      radiusBasePx,
+      sliderStyle,
       cardStyle,
       cardOpacity,
       blurEnabled,
@@ -241,6 +245,7 @@ export function MiuixSettingsPage({
       data-blur={blurEnabled ? "true" : "false"}
       data-card-style={cardStyle}
       data-card-blur={skipCardBackdropBlur ? "false" : "true"}
+      data-slider-style={sliderStyle}
       data-press-feedback={pressFeedback}
     >
       {scopedStyles ? (
@@ -362,6 +367,7 @@ export function MiuixSettingsPage({
           </div>
           <MiuixSlider
             ariaLabel={t("background.overlayOpacity")}
+            variant={sliderStyle}
             min={0}
             max={100}
             value={overlayOpacity}
@@ -375,6 +381,7 @@ export function MiuixSettingsPage({
           </div>
           <MiuixSlider
             ariaLabel={t("background.blurAmount")}
+            variant={sliderStyle}
             disabled={!blurEnabled || backgroundStyle !== "blur-overlay"}
             min={0}
             max={50}
@@ -449,6 +456,7 @@ export function MiuixSettingsPage({
           </div>
           <MiuixSlider
             ariaLabel={t("background.cardOpacity")}
+            variant={sliderStyle}
             disabled={cardStyle === "solid"}
             min={50}
             max={100}

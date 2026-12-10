@@ -7,9 +7,16 @@ export interface BackgroundLayerProps {
   style: MiuixBackgroundStyle
   overlayOpacity: number
   blurAmount: number
+  ambientGlow?: boolean
 }
 
-export function BackgroundLayer({ url, style, overlayOpacity, blurAmount }: BackgroundLayerProps) {
+export function BackgroundLayer({
+  url,
+  style,
+  overlayOpacity,
+  blurAmount,
+  ambientGlow = true,
+}: BackgroundLayerProps) {
   const opacity = Math.min(100, Math.max(0, overlayOpacity)) / 100
   const css = {
     "--miuix-overlay-opacity": opacity.toFixed(2),
@@ -21,6 +28,7 @@ export function BackgroundLayer({ url, style, overlayOpacity, blurAmount }: Back
       className="miuix-background"
       data-image={url ? "true" : "false"}
       data-style={style}
+      data-glow={ambientGlow ? "true" : "false"}
       style={css}
       aria-hidden="true"
     >

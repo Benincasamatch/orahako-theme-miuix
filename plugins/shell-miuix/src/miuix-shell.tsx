@@ -104,6 +104,7 @@ export function MiuixShell(props: MiuixShellProps) {
   const [refreshing, setRefreshing] = useState(false)
   const refreshGuard = useRef(false)
   const refreshToken = useRef(0)
+  const shellRootRef = useRef<HTMLDivElement | null>(null)
   const [mobileViewport, setMobileViewport] = useState(() => window.matchMedia("(max-width: 767px)").matches)
   useEffect(() => {
     const media = window.matchMedia("(max-width: 767px)")
@@ -168,6 +169,32 @@ export function MiuixShell(props: MiuixShellProps) {
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [actions, state.desktopSidebarMode])
 
+  useEffect(() => {
+    const root = shellRootRef.current
+    if (!root) return
+    if (!state.blurEnabled) {
+      delete root.dataset.scrolling
+      return
+    }
+    let timer: ReturnType<typeof setTimeout> | null = null
+    const onScroll = () => {
+      if (root.dataset.scrolling !== "true") {
+        root.dataset.scrolling = "true"
+      }
+      if (timer !== null) clearTimeout(timer)
+      timer = setTimeout(() => {
+        timer = null
+        delete root.dataset.scrolling
+      }, 160)
+    }
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => {
+      window.removeEventListener("scroll", onScroll)
+      if (timer !== null) clearTimeout(timer)
+      delete root.dataset.scrolling
+    }
+  }, [state.blurEnabled])
+
   const pullGesture = chrome.canRefresh && chrome.activePage?.pullRefresh?.gesture !== false
 
 
@@ -182,12 +209,14 @@ export function MiuixShell(props: MiuixShellProps) {
       state.backgroundSeedIndex,
       state.backgroundStyle,
       backgroundUrl,
+      state.radiusBasePx,
       state.cardStyle,
       state.cardOpacity,
       state.blurEnabled,
       state.surfaceTintMode,
       state.squircleEnabled,
       state.pressFeedback,
+      state.sliderStyle,
     ],
   )
 
@@ -247,10 +276,12 @@ export function MiuixShell(props: MiuixShellProps) {
         style={state.backgroundStyle}
         overlayOpacity={state.backgroundOverlayOpacity}
         blurAmount={state.backgroundBlurAmount}
+        ambientGlow={state.ambientGlow}
       />
       {!hideChrome && <DesktopSidebar
         appName={t("shell.name")}
         mode={state.desktopSidebarMode}
+        style={state.sidebarStyle}
         width={state.sidebarWidth}
         groups={chrome.groups}
         footer={renderSlot("shell.sidebar.footer")}
@@ -323,13 +354,16 @@ export function MiuixShell(props: MiuixShellProps) {
 
   return (
     <div
+      ref={shellRootRef}
       className="miuix-shell-root"
       data-sidebar={state.desktopSidebarMode}
+      data-sidebar-style={state.sidebarStyle}
       data-fullscreen={chrome.fullscreen ? "true" : "false"}
       data-hide-chrome={hideChrome ? "true" : "false"}
       data-blur={state.blurEnabled ? "true" : "false"}
       data-card-style={state.cardStyle}
       data-card-blur={skipCardBackdropBlur ? "false" : "true"}
+      data-slider-style={state.sliderStyle}
       data-press-feedback={state.pressFeedback}
       style={rootStyle}
     >

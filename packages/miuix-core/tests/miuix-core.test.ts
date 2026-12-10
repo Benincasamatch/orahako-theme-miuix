@@ -312,6 +312,19 @@ describe("MIUIX tokens", () => {
     const disabled = buildMiuixPrimitivesSkinCss({ scope: "shell", squircleEnabled: false })
     expect(disabled).not.toContain("corner-shape: superellipse(1.6)")
   })
+
+  it("emits HyperOS motion, gradient, floating shadow, and selection tokens", () => {
+    const css = buildMiuixTokensCss({ scope: "shell", radiusBasePx: 20 })
+    const light = cssDeclarations(css, document.documentElement, false)
+    const dark = cssDeclarations(css, document.documentElement, true)
+    expect(light.get("--m-primary-gradient")).toContain("linear-gradient")
+    expect(light.get("--m-shadow-floating")).toContain("rgba")
+    expect(dark.get("--m-shadow-floating")).toContain("rgba(0, 0, 0")
+    expect(light.get("--m-ease-spring")).toContain("cubic-bezier")
+    expect(light.get("--m-ease-enter")).toContain("cubic-bezier")
+    expect(light.get("--m-radius-base")).toBe("20px")
+    expect(css).toContain("::selection")
+  })
 })
 
 describe("dynamic color", () => {

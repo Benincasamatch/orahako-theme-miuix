@@ -323,4 +323,51 @@ describe("installed primitive skins", () => {
       inside.unmount()
     }
   })
+
+  it("applies primary gradient, frosted dialog glass, and disables animations under reduced motion", () => {
+    const button = slot(render(createElement(Button, null, "Primary")), "button")
+    expect(skinStyle(button).get("background-image")).toBe("var(--m-primary-gradient)")
+
+    const blurredCss = buildMiuixPrimitivesSkinCss({ scope: "theme", blurEnabled: true })
+    expect(blurredCss).toContain("backdrop-filter: blur(14px) saturate(1.4)")
+    expect(blurredCss).toContain("@keyframes miuix-dialog-in")
+    expect(blurredCss).toContain("@keyframes miuix-pop-in")
+    expect(blurredCss).toContain("@keyframes miuix-panel-in")
+    expect(blurredCss).toContain("@keyframes miuix-pill-in")
+
+    const solidCss = buildMiuixPrimitivesSkinCss({ scope: "theme", blurEnabled: false })
+    expect(solidCss).not.toContain("backdrop-filter: blur(14px)")
+  })
+
+  it("renders slim line sliders for Jukebox playback bars and global line mode while preserving capsule default", () => {
+    const jukeboxBar = render(
+      createElement("div", { className: "yuzu-player-bar" },
+        createElement(Slider, { defaultValue: [40], "aria-label": "Playback position", haptics: false }),
+      ),
+    )
+    const jukeboxTrack = skinStyle(slot(jukeboxBar, "slider-track"))
+    const jukeboxRange = skinStyle(slot(jukeboxBar, "slider-range"))
+    const jukeboxRangeBefore = skinStyle(slot(jukeboxBar, "slider-range"), {}, { pseudo: "before" })
+    const jukeboxThumbDot = skinStyle(slot(jukeboxBar, "slider-thumb"), {}, { pseudo: "before" })
+    expect(jukeboxTrack.get("height")).toBe("var(--m-slider-line-thickness)")
+    expect(jukeboxTrack.get("background-color")).toBe("var(--m-color-surface-container-highest)")
+    expect(jukeboxRange.get("background-color")).toBe("var(--m-slider-fill)")
+    expect(jukeboxRangeBefore.get("display")).toBe("none")
+    expect(jukeboxThumbDot.get("background-color")).toBe("rgb(255, 255, 255)")
+    expect(jukeboxThumbDot.get("box-shadow")).toContain("inset 0 0 0 2px var(--m-slider-fill)")
+
+    const disabledBar = render(
+      createElement("div", { className: "yuzu-player-bar" },
+        createElement(Slider, { defaultValue: [40], disabled: true, "aria-label": "Playback position", haptics: false }),
+      ),
+    )
+    expect(skinStyle(slot(disabledBar, "slider-thumb")).get("display")).toBe("none")
+    expect(skinStyle(slot(disabledBar, "slider-range")).get("background-color")).toBe(
+      "color-mix(in srgb, var(--m-color-primary) 55%, var(--m-color-surface-container-highest))",
+    )
+
+    const regular = render(createElement(Slider, { defaultValue: [40], "aria-label": "Brightness", haptics: false }))
+    expect(skinStyle(slot(regular, "slider-track")).get("height")).toBe("var(--m-slider-track-thickness)")
+    expect(skinStyle(slot(regular, "slider-track"), { sliderStyle: "line" }).get("height")).toBe("var(--m-slider-line-thickness)")
+  })
 })

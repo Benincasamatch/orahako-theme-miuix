@@ -878,4 +878,40 @@ describe("shell interaction edge cases", () => {
     expect(footerRule).toContain("flex: none;")
     expect(footerRule).not.toContain("margin-top: auto;")
   })
+
+  it("applies floating sidebar style, ambient glow, custom radius, and scroll blur shedding", () => {
+    vi.useFakeTimers()
+    try {
+      const { props } = makeProps({
+        state: { sidebarStyle: "floating", ambientGlow: true, radiusBasePx: 20, blurEnabled: true },
+      })
+      const view = render(<MiuixShell {...props} />)
+      const root = view.container.querySelector<HTMLElement>(".miuix-shell-root")!
+      const bg = view.container.querySelector<HTMLElement>(".miuix-background")!
+      const sidebar = view.container.querySelector<HTMLElement>(".miuix-sidebar")!
+      const tokensStyle = view.container.querySelector("style[data-miuix-tokens]")?.textContent ?? ""
+
+      expect(root.getAttribute("data-sidebar-style")).toBe("floating")
+      expect(sidebar.getAttribute("data-sidebar-style")).toBe("floating")
+      expect(sidebar.querySelector(".miuix-sidebar-app-icon svg")).not.toBeNull()
+      expect(bg.getAttribute("data-glow")).toBe("true")
+      expect(tokensStyle).toContain("--m-radius-base: 20px;")
+
+      expect(root.dataset.scrolling).toBeUndefined()
+      fireEvent.scroll(window)
+      expect(root.dataset.scrolling).toBe("true")
+      act(() => { vi.advanceTimersByTime(170) })
+      expect(root.dataset.scrolling).toBeUndefined()
+      view.unmount()
+
+      const noBlur = render(<MiuixShell {...makeProps({ state: { blurEnabled: false, ambientGlow: false, sidebarStyle: "docked" } }).props} />)
+      const noBlurRoot = noBlur.container.querySelector<HTMLElement>(".miuix-shell-root")!
+      expect(noBlurRoot.getAttribute("data-sidebar-style")).toBe("docked")
+      expect(noBlur.container.querySelector(".miuix-background")?.getAttribute("data-glow")).toBe("false")
+      fireEvent.scroll(window)
+      expect(noBlurRoot.dataset.scrolling).toBeUndefined()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })
